@@ -103,10 +103,10 @@ When the Skill targets multiple Agents or uses platform-specific tools, define l
 
 ### 5. Planning And Confirmation Gate
 
-For every new Skill, and for a substantial redesign, creator enhancement, or cross-Agent migration, the first pass is planning only. Present:
+For every new Skill, and for a substantial redesign, creator enhancement, or cross-Agent migration, the first pass is planning only. Use the [planning format and confirmation rules](references/topics/planning-and-confirmation.md). Present:
 
 - proposed target and location;
-- I → S → O, with the business flow and the strategy for each step presented separately;
+- separate **Business Flow** and **Step-by-Step Strategies** sections, with matching step numbers and names;
 - knowledge decision and gaps;
 - control, knowledge, execution, capability, and evaluation structure;
 - files to create or update;
