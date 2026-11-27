@@ -5,6 +5,7 @@
 - Generate text and standalone HTML from one plan revision. Pair each business step with its corresponding strategy, drawing on Skill Flow Explainer.
 - Render planning HTML through Skill Flow Explainer's original viewer, with proposal and review labels.
 - Deliver a planning ledger and regeneration script alongside each Skill, and record a new delivered revision on each implemented update.
+- Require approval of the reviewed plan for every Skill edit. Show creation and change summaries in the history section of the single delivered HTML.
 
 ## 2026-10-30
 

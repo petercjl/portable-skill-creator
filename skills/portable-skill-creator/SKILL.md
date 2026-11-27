@@ -25,7 +25,7 @@ If the user explicitly asks to use only the bundled/system `skill-creator`, do n
 
 ## Main Line
 
-**Every new Skill starts with a user-facing plan in text and standalone HTML.** Apply this rule to every creation request, including a simple Skill or an instruction to go straight to implementation. Use the business-flow and per-step strategy method below. End that pass with both views of the plan and wait for the user to confirm that specific revision before generating the Skill.
+**Every Skill creation and every update starts with a user-facing plan in text and standalone HTML.** This includes small corrections and requests to go straight to implementation. Use the business-flow and per-step strategy method below. End the first pass with both views and wait for the user to confirm that specific revision before creating or editing the Skill.
 
 ### 1. Classify The Task And Target
 
@@ -103,7 +103,7 @@ When the Skill targets multiple Agents or uses platform-specific tools, define l
 
 ### 5. Planning And Confirmation Gate
 
-For every new Skill, and for a substantial redesign, creator enhancement, or cross-Agent migration, the first pass is planning only. Use the [planning format and confirmation rules](references/topics/planning-and-confirmation.md). Present:
+For every Skill creation, update, or migration, the first pass is planning only. For a small edit, keep the plan focused on the affected business step and its strategy. Use the [planning format and confirmation rules](references/topics/planning-and-confirmation.md). Present:
 
 - proposed target and location;
 - separate **Business Flow** and **Step-by-Step Strategies** sections, with matching step numbers and names;
@@ -113,7 +113,7 @@ For every new Skill, and for a substantial redesign, creator enhancement, or cro
 - validation plan;
 - `READY` or `BLOCKED`.
 
-Use the [dual-format planning artifact contract](references/planning-artifact.md) to generate both views from the same plan. Link the actual HTML file in the response. Planning may write its review artifacts outside the target Skill directory. While awaiting confirmation, stop before scaffolding, writing Skill files, installing, registering, or delegating implementation. If the user changes the plan, deliver both views of the revised plan and obtain confirmation before implementation. The narrow-correction exception applies only to authorized edits of an existing Skill.
+Use the [dual-format planning artifact contract](references/planning-artifact.md) to generate both views from the same plan. Link the review HTML in the response. Write review artifacts outside the target Skill directory. Until the user confirms the revision already presented, stop before scaffolding, editing Skill files or its delivered planning ledger, installing, registering, or delegating implementation. If the user changes the plan, deliver both views of the revised plan and obtain confirmation before implementation.
 
 ### 6. Implement Without Leakage Or Silent Degradation
 
@@ -127,7 +127,7 @@ After confirmation:
 - use deterministic scripts for fixed, fragile, high-risk, or mechanically verifiable steps;
 - never claim a missing capability is satisfied by an unverified substitute.
 
-For every delivered creation or update, finish the [planning ledger](references/planning-artifact.md#deliver-and-maintain-the-planning-ledger) in the target Skill. Include the implemented plan, generator and revision history. Link the stable HTML from the target `SKILL.md`. This also applies to a narrow authorized correction. If the target has no prior ledger, start from the earliest verified plan or a documented baseline.
+For every delivered creation or update, update the single [planning ledger](references/planning-artifact.md#deliver-and-maintain-the-planning-ledger) at `planning/index.html` in the target Skill. Link it from the target `SKILL.md`. Put the current plan and the complete creation and change summaries in this one page, with a dedicated history section. Keep source snapshots and the generator as supporting files. If the target has no prior ledger, start from the earliest verified plan or a documented baseline.
 
 For nested Skill dependencies, resolve the exact logical name from the target runtime, read the callee's current complete instructions, execute its documented contract, and return to the caller's named main-line point. Naming another Skill in prose is not dependency injection.
 

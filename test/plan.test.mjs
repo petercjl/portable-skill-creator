@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import {source} from '../lib/core.mjs';
 
@@ -88,32 +89,50 @@ test('delivered plan sync keeps snapshots and rejects conflicting changes before
     summary: '看变化', input: '店铺', output: '报告', openDecisions: [],
     steps: [makeStep('取数', '按日读取')], scope: '项目内', verification: '核对报告',
   };
-  const record = {date: '2026-11-27', change: '补齐规划', reason: '随 Skill 交付', validation: '已核对', skillVersion: '1.0.0'};
+  const record = {kind: 'created', date: '2026-11-27', change: '创建日检', reason: '随 Skill 交付', validation: '已核对', skillVersion: '1.0.0'};
+  const savePlan = (approved) => {
+    const bytes = JSON.stringify(plan);
+    fs.writeFileSync(input, bytes);
+    const approval = approved ? {revision: plan.revision, planSha256: createHash('sha256').update(bytes).digest('hex')} : undefined;
+    fs.writeFileSync(change, JSON.stringify({...record, approval}));
+  };
   try {
     fs.mkdirSync(skill);
     fs.writeFileSync(path.join(skill, 'SKILL.md'), '# Test');
-    fs.writeFileSync(input, JSON.stringify(plan));
-    fs.writeFileSync(change, JSON.stringify(record));
     fs.writeFileSync(template, original);
+    savePlan(false);
+    assert.match(sync().stderr, /APPROVAL_REQUIRED/);
+    assert.equal(fs.existsSync(bundle), false);
+    savePlan(true);
     const first = sync();
     assert.equal(first.status, 0, first.stderr);
     assert.equal(JSON.parse(first.stdout).operation, 'initialized');
     const before = fs.readFileSync(path.join(bundle, 'plan.json'));
     assert.equal(JSON.parse(before).changeHistory[0].revision, 2);
+    assert.equal(JSON.parse(before).changeHistory[0].kind, 'created');
+    assert.equal(JSON.parse(before).approval, undefined);
     assert.match(sync().stderr, /next planning revision/);
 
     plan.revision = 3;
     plan.steps[0].work = '按查询日期读取';
+    record.kind = 'updated';
     record.change = '明确日期口径';
-    fs.writeFileSync(input, JSON.stringify(plan));
-    fs.writeFileSync(change, JSON.stringify(record));
+    savePlan(true);
+    fs.appendFileSync(input, '\n');
+    assert.match(sync().stderr, /APPROVAL_REQUIRED/);
+    assert.deepEqual(fs.readFileSync(path.join(bundle, 'plan.json')), before);
+    savePlan(true);
     const revised = sync();
     assert.equal(revised.status, 0, revised.stderr);
     assert.equal(JSON.parse(revised.stdout).operation, 'revised');
     assert.deepEqual(fs.readFileSync(path.join(bundle, 'history/revision-2.json')), before);
     const currentHtml = fs.readFileSync(path.join(bundle, 'index.html'), 'utf8');
     assert.match(currentHtml, /明确日期口径/);
-    assert.match(currentHtml, /补齐规划/);
+    assert.match(currentHtml, /创建日检/);
+    assert.match(currentHtml, /历史记录/);
+    assert.deepEqual(fs.readdirSync(bundle).filter((name) => name.endsWith('.html')), ['index.html']);
+    const current = JSON.parse(fs.readFileSync(path.join(bundle, 'plan.json')));
+    assert.deepEqual(current.changeHistory.map(({kind}) => kind), ['created', 'updated']);
     const regenerated = path.join(temp, 'repro.html');
     const copiedRenderer = path.join(bundle, 'render-plan.mjs');
     const args = [copiedRenderer, path.join(bundle, 'plan.json'), regenerated, template];
@@ -123,7 +142,7 @@ test('delivered plan sync keeps snapshots and rejects conflicting changes before
     assert.match(spawnSync(process.execPath, args, {encoding: 'utf8'}).stderr, /TEMPLATE_HASH_MISMATCH/);
     fs.appendFileSync(path.join(bundle, 'index.html'), 'external edit');
     plan.revision = 4;
-    fs.writeFileSync(input, JSON.stringify(plan));
+    savePlan(true);
     assert.match(sync().stderr, /Local planning content changed/);
     assert.ok(fs.readFileSync(path.join(bundle, 'index.html'), 'utf8').endsWith('external edit'));
     assert.deepEqual(fs.readdirSync(path.join(bundle, 'history')), ['revision-2.json']);

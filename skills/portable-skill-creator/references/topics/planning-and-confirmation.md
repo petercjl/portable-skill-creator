@@ -1,6 +1,6 @@
 # Planning And Confirmation
 
-Every new Skill begins with a plan shown to the user, including a small Skill the user asks to create immediately. The plan states the recurring problem, I→S→O with separate business-flow and per-step strategy sections, target/profile, knowledge mode and gaps, control topology, execution resources, capabilities/adapters, files, validation, and `READY` or `BLOCKED` status.
+Every Skill creation or update begins with a plan shown to the user, including small edits and requests to act immediately. The plan states the recurring problem, I→S→O with separate business-flow and per-step strategy sections, target/profile, knowledge mode and gaps, control topology, execution resources, capabilities/adapters, files, validation, and `READY` or `BLOCKED` status. For a small edit, briefly identify the current behavior, the affected workflow step, the proposed strategy, and what will verify it.
 
 ## Required user-facing sections
 
@@ -18,12 +18,14 @@ Wait for the user to confirm the revision they have seen before scaffolding, cre
 | User input | Action |
 | --- | --- |
 | “Create the Skill now” | Present the plan and end the planning turn. |
+| “Just change the report layout” | Study the existing report and propose the affected step, presentation strategy and acceptance checks. Deliver both plan formats and wait before editing. |
+| “It is only a typo, fix it now” | Present a short plan in both formats and wait for confirmation of it. |
 | The first request already contains a workflow or says “I approve” | Turn it into the two required sections, make proposed details visible, and wait for confirmation of the plan shown. |
 | After seeing the plan, “Yes, implement this plan” | Implement the confirmed scope. |
 | “Change the dates or the reporting logic” | Revise the affected steps and strategies, regenerate both views under a new revision, and obtain confirmation. |
 
 Once confirmed, proceed through the authorized scope without repeatedly asking about routine reversible steps.
 
-After completing and validating the authorized work, publish the delivered view inside the target Skill using the [planning ledger](../planning-artifact.md#deliver-and-maintain-the-planning-ledger). A review draft stays outside the target. Every implemented edit, including a narrow correction, gets a new delivered revision and a concise record of what changed, why, and what was verified.
+After completing and validating the authorized work, update the target's single [planning ledger](../planning-artifact.md#deliver-and-maintain-the-planning-ledger). Review drafts stay outside the target and are for approval. Every implemented edit gets a new entry in the same delivered HTML's history section, with what changed, why, and what was verified.
 
 Read-only review does not authorize editing. Test authorization does not authorize patching. Regression evidence does not authorize an automatic next iteration.

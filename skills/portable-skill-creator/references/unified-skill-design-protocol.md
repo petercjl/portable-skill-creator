@@ -16,7 +16,7 @@ Classify the request before editing:
 
 Do not treat review authorization as edit authorization. Do not treat a successful design-conversation run as a clean test.
 
-For every new Skill, present the design and validation plan first, including a simple Skill or a request to implement immediately. Separate the business flow and step-by-step strategies. Generate the Skill only after the user confirms the plan already presented. Substantial redesigns, creator enhancements, and cross-Agent migrations also pass through planning and confirmation. A narrow authorized correction to an existing Skill does not require repeating the full gate.
+For every Skill creation, update, or migration, present the design and validation plan in text and HTML first. Separate the business flow and step-by-step strategies. This includes simple corrections and requests to implement immediately. Create or edit the Skill only after the user confirms the specific plan already presented. Small updates may use a concise plan focused on the affected step.
 
 ## 2. Definition Contract
 

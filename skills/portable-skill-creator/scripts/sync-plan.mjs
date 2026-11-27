@@ -57,6 +57,10 @@ function sync(skill, input, record, templatePath, templateVersion) {
   requireFile(join(skill, 'SKILL.md'));
   const draft = readPlan(input);
   if (draft.status !== 'READY' || draft.openDecisions.length) throw new Error('Use the confirmed plan with its open decisions resolved');
+  const {approval, kind, date, change, reason, validation, skillVersion} = readJson(record);
+  if (approval?.revision !== draft.revision || approval?.planSha256 !== draft.sourceHash) {
+    throw new Error('APPROVAL_REQUIRED: record user confirmation for this reviewed revision and plan SHA-256');
+  }
   const template = {name: 'skill-flow-explainer', version: templateVersion, sha256: digest(requireFile(templatePath))};
   const dir = join(skill, 'planning');
   const lock = join(skill, '.planning-lock');
@@ -66,11 +70,14 @@ function sync(skill, input, record, templatePath, templateVersion) {
   try {
     const previous = currentPlan(dir);
     if (previous && draft.revision !== previous.revision + 1) throw new Error('Use the next planning revision');
-    const {date, change, reason, validation, skillVersion} = readJson(record);
+    if (!(previous ? ['updated'] : ['created', 'baseline']).includes(kind)) {
+      throw new Error('Use a creation or baseline record for first delivery, or an updated record for a revision');
+    }
     const plan = {...draft, status: 'DELIVERED', template, changeHistory: [
-      ...(previous?.changeHistory ?? []), {revision: draft.revision, date, change, reason, validation, skillVersion},
+      ...(previous?.changeHistory ?? []), {revision: draft.revision, kind, date, change, reason, validation, skillVersion},
     ]};
     delete plan.sourceHash;
+    delete plan.approval;
     transaction = mkdtempSync(join(skill, '.planning-stage-'));
     const stage = join(transaction, 'next');
     mkdirSync(join(stage, 'history'), {recursive: true});

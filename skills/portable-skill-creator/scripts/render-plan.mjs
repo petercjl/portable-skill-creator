@@ -9,7 +9,8 @@ const english = {
   exception: 'When information is missing', acceptance: 'Acceptance',
   open: 'Open decisions', scope: 'Implementation scope', verification: 'Validation plan',
   confirmation: 'Confirm this revision before generating the Skill.',
-  delivered: 'Skill guide', history: 'Revision history', reason: 'Why', validated: 'Validation',
+  delivered: 'Skill guide', history: 'History', reason: 'Why', validated: 'Validation',
+  created: 'Created', baseline: 'Baseline', updated: 'Updated',
   template: 'Template', skillVersion: 'Skill version', deliveredFooter: 'This guide accompanies the delivered Skill.',
 };
 const chinese = {
@@ -19,7 +20,8 @@ const chinese = {
   exception: '信息不足时', acceptance: '验收',
   open: '待确认事项', scope: '实施范围', verification: '验证计划',
   confirmation: '请确认这一版方案后，再生成 Skill。',
-  delivered: 'Skill 使用说明', history: '修订历史', reason: '修改原因', validated: '验收结果',
+  delivered: 'Skill 使用说明', history: '历史记录', reason: '修改原因', validated: '验收结果',
+  created: '创建', baseline: '补录基线', updated: '修改',
   template: '模板', skillVersion: 'Skill 版本', deliveredFooter: '本页随 Skill 一起交付。',
 };
 const flowFields = ['input', 'work', 'handoff'];
@@ -63,6 +65,9 @@ export function readPlan(path) {
         throw new Error('Invalid revision history order');
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) throw new Error('Invalid revision date');
+      const allowedKinds = index === 0 ? ['created', 'baseline'] : ['updated'];
+      entry.kind ??= index === 0 ? 'baseline' : 'updated';
+      if (!allowedKinds.includes(entry.kind)) throw new Error('Invalid revision kind');
       for (const key of ['change', 'reason', 'validation']) nonempty(entry[key], key);
       if (entry.skillVersion !== undefined) nonempty(entry.skillVersion, 'skillVersion');
     }
@@ -109,7 +114,7 @@ function toMarkdown(plan, labels) {
   if (plan.status === 'DELIVERED') {
     lines.push('## ' + markdownText(labels.history), '');
     for (const entry of [...plan.changeHistory].reverse()) {
-      lines.push('- **' + markdownText(labels.revision + ' ' + entry.revision + ' · ' + entry.date) + '** — ' +
+      lines.push('- **' + markdownText(labels.revision + ' ' + entry.revision + ' · ' + entry.date + ' · ' + labels[entry.kind]) + '** — ' +
         markdownText(entry.change), '  ' + field(entry, 'reason'), '  ' +
         field({validated: entry.validation}, 'validated'), '');
       if (entry.skillVersion) lines.push('  ' + field(entry, 'skillVersion'), '');
@@ -198,7 +203,8 @@ function planningView(data) {
     for (const entry of [...view.history].reverse()) {
       const revision = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = labels.revision + ' ' + entry.revision + ' · ' + entry.date + ' · ' + entry.change;
+      summary.textContent = labels.revision + ' ' + entry.revision + ' · ' + entry.date + ' · ' +
+        labels[entry.kind] + ' — ' + entry.change;
       revision.append(summary);
       for (const [label, text] of [[labels.reason, entry.reason], [labels.validated, entry.validation],
         [labels.skillVersion, entry.skillVersion]]) {
