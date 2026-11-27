@@ -25,7 +25,7 @@ If the user explicitly asks to use only the bundled/system `skill-creator`, do n
 
 ## Main Line
 
-**Every new Skill starts with a user-facing plan.** Apply this rule to every creation request, including a simple Skill or an instruction to go straight to implementation. Use the business-flow and per-step strategy method below. End that pass with the plan and wait for the user to confirm that specific plan before generating the Skill.
+**Every new Skill starts with a user-facing plan in text and standalone HTML.** Apply this rule to every creation request, including a simple Skill or an instruction to go straight to implementation. Use the business-flow and per-step strategy method below. End that pass with both views of the plan and wait for the user to confirm that specific revision before generating the Skill.
 
 ### 1. Classify The Task And Target
 
@@ -113,7 +113,7 @@ For every new Skill, and for a substantial redesign, creator enhancement, or cro
 - validation plan;
 - `READY` or `BLOCKED`.
 
-An initial request to create a Skill authorizes planning. Confirmation must refer to the plan already presented to the user. While waiting, stop before scaffolding, writing Skill files, installing, registering, or delegating implementation. If the user changes the plan, present the revised plan and obtain confirmation before implementation. The narrow-correction exception applies only to authorized edits of an existing Skill.
+Use the [dual-format planning artifact contract](references/planning-artifact.md) to generate both views from the same plan. Link the actual HTML file in the response. Planning may write its review artifacts outside the target Skill directory. While awaiting confirmation, stop before scaffolding, writing Skill files, installing, registering, or delegating implementation. If the user changes the plan, deliver both views of the revised plan and obtain confirmation before implementation. The narrow-correction exception applies only to authorized edits of an existing Skill.
 
 ### 6. Implement Without Leakage Or Silent Degradation
 

@@ -1,5 +1,9 @@
 # Knowledge Layer Log
 
+## 2026-11-27
+
+- Generate text and standalone HTML from one plan revision. Pair each business step with its corresponding strategy, drawing on Skill Flow Explainer.
+
 ## 2026-10-30
 
 - Required user-facing ledgers to follow the user’s familiar business flowchart, with explicit execution/result mappings, progressive evidence disclosure, truthful status and business-level update/reuse highlights.

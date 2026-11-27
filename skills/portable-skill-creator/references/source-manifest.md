@@ -14,6 +14,7 @@ Source class legend: `W / U / E / A` means traceable knowledge source / user-con
 | A | Machine-readable capability and adapter contract | `2026-08-29-v1` | provisional until broader target testing | Feature-level mapping, normalized results, gap states, standard errors |
 | U/E | Node-level lazy knowledge loading | `2026-09-01-v4` | user confirmed; eager-loading failure reproduced in SealSeek trace | `references/` is storage, not a startup list; node routes, deferred topics, batched retrieval, and runtime read-set audit |
 | W/U | “04 如何创建 Skill：从简单案例开始” and the user's application-Skill requirement | read and confirmed 2026-09-18 | user-provided Feishu methodology; summarized, not copied | Define input → business steps → output first; then develop each step's strategy from Agent proposals, enterprise Wiki, or user-supplied methods |
+| W/U | `skill-flow-explainer` and user-approved reuse in planning | 0.1.1, reviewed 2026-11-27 | planning-time design source, synthesized | Pair the vertical business flow with per-step strategies, evidence and acceptance. Planning presents proposals for review. |
 
 ## Coverage And Gaps
 

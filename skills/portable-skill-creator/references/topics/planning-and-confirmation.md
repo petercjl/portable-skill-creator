@@ -9,16 +9,18 @@ Every new Skill begins with a plan shown to the user, including a small Skill th
 
 Use headings in the user's language. End with implementation scope, validation and confirmation. `READY` means the proposal is ready for review. `BLOCKED` names the information or approval the proposal still needs. Neither is an approval to generate files.
 
+Deliver text and a linked, offline HTML page for the same revision. See the [plan artifact contract](../planning-artifact.md) for layout, generation and validation. In the HTML, the business flow stays in a vertical sequence, with the strategy for each step beside it on wide screens and immediately below it on narrow screens. Make open decisions visible.
+
 ## What counts as confirmation
 
-Wait for the user to confirm the plan they have seen before scaffolding, creating, replacing, installing, routing, or delegating the implementation.
+Wait for the user to confirm the revision they have seen before scaffolding, creating, replacing, installing, routing, or delegating the implementation.
 
 | User input | Action |
 | --- | --- |
 | “Create the Skill now” | Present the plan and end the planning turn. |
 | The first request already contains a workflow or says “I approve” | Turn it into the two required sections, make proposed details visible, and wait for confirmation of the plan shown. |
 | After seeing the plan, “Yes, implement this plan” | Implement the confirmed scope. |
-| “Change the dates or the reporting logic” | Revise the affected steps and strategies, show the revised plan, and obtain confirmation. |
+| “Change the dates or the reporting logic” | Revise the affected steps and strategies, regenerate both views under a new revision, and obtain confirmation. |
 
 Once confirmed, proceed through the authorized scope without repeatedly asking about routine reversible steps.
 
