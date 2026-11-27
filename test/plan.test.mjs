@@ -7,6 +7,10 @@ import test from 'node:test';
 import {source} from '../lib/core.mjs';
 
 const renderer = path.join(source, 'scripts/render-plan.mjs');
+const synchronizer = path.join(source, 'scripts/sync-plan.mjs');
+const original = '<html><style>.test-only{color:#123}</style><body>' +
+  ['header', 'flow', 'extra', 'search', 'kind', 'expand', 'collapse'].map((id) => '<div id="' + id + '"></div>').join('') +
+  '<script type="application/json" id="report-data">__REPORT_DATA__</script></body></html>';
 const makeStep = (name, work) => ({
   name, work, input: '店铺', handoff: '下游输入', method: '按天处理',
   evidence: '已确认数据来源', decision: '确认店铺', exception: '缺数时标出',
@@ -27,9 +31,6 @@ test('plan renderer pairs the same ordered steps in offline HTML and Markdown', 
   const save = () => fs.writeFileSync(input, JSON.stringify(plan));
   const render = (output = html, view = template) => spawnSync(process.execPath, [renderer, input, output, view], {encoding: 'utf8'});
   try {
-    const original = '<html><style>.test-only{color:#123}</style><body>' +
-      ['header', 'flow', 'extra', 'search', 'kind', 'expand', 'collapse'].map((id) => '<div id="' + id + '"></div>').join('') +
-      '<script type="application/json" id="report-data">__REPORT_DATA__</script></body></html>';
     fs.writeFileSync(template, original);
     save();
     const rendered = render();
@@ -69,6 +70,63 @@ test('plan renderer pairs the same ordered steps in offline HTML and Markdown', 
     fs.writeFileSync(foreign, '<html><body>__REPORT_DATA__</body></html>');
     assert.match(render(invalid, foreign).stderr, /INCOMPATIBLE_TEMPLATE/);
     assert.equal(fs.existsSync(invalid), false);
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});
+
+test('delivered plan sync keeps snapshots and rejects conflicting changes before replacing the current guide', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'portable-plan-sync-'));
+  const skill = path.join(temp, 'target');
+  const bundle = path.join(skill, 'planning');
+  const input = path.join(temp, 'draft.json');
+  const change = path.join(temp, 'change.json');
+  const template = path.join(temp, 'report.html');
+  const sync = () => spawnSync(process.execPath, [synchronizer, skill, input, change, template, '0.1.1'], {encoding: 'utf8'});
+  const plan = {
+    title: '店铺日检', language: 'zh-CN', status: 'READY', revision: 2,
+    summary: '看变化', input: '店铺', output: '报告', openDecisions: [],
+    steps: [makeStep('取数', '按日读取')], scope: '项目内', verification: '核对报告',
+  };
+  const record = {date: '2026-11-27', change: '补齐规划', reason: '随 Skill 交付', validation: '已核对', skillVersion: '1.0.0'};
+  try {
+    fs.mkdirSync(skill);
+    fs.writeFileSync(path.join(skill, 'SKILL.md'), '# Test');
+    fs.writeFileSync(input, JSON.stringify(plan));
+    fs.writeFileSync(change, JSON.stringify(record));
+    fs.writeFileSync(template, original);
+    const first = sync();
+    assert.equal(first.status, 0, first.stderr);
+    assert.equal(JSON.parse(first.stdout).operation, 'initialized');
+    const before = fs.readFileSync(path.join(bundle, 'plan.json'));
+    assert.equal(JSON.parse(before).changeHistory[0].revision, 2);
+    assert.match(sync().stderr, /next planning revision/);
+
+    plan.revision = 3;
+    plan.steps[0].work = '按查询日期读取';
+    record.change = '明确日期口径';
+    fs.writeFileSync(input, JSON.stringify(plan));
+    fs.writeFileSync(change, JSON.stringify(record));
+    const revised = sync();
+    assert.equal(revised.status, 0, revised.stderr);
+    assert.equal(JSON.parse(revised.stdout).operation, 'revised');
+    assert.deepEqual(fs.readFileSync(path.join(bundle, 'history/revision-2.json')), before);
+    const currentHtml = fs.readFileSync(path.join(bundle, 'index.html'), 'utf8');
+    assert.match(currentHtml, /明确日期口径/);
+    assert.match(currentHtml, /补齐规划/);
+    const regenerated = path.join(temp, 'repro.html');
+    const copiedRenderer = path.join(bundle, 'render-plan.mjs');
+    const args = [copiedRenderer, path.join(bundle, 'plan.json'), regenerated, template];
+    assert.equal(spawnSync(process.execPath, args).status, 0);
+    assert.equal(fs.readFileSync(regenerated, 'utf8'), currentHtml);
+    fs.appendFileSync(template, '\n');
+    assert.match(spawnSync(process.execPath, args, {encoding: 'utf8'}).stderr, /TEMPLATE_HASH_MISMATCH/);
+    fs.appendFileSync(path.join(bundle, 'index.html'), 'external edit');
+    plan.revision = 4;
+    fs.writeFileSync(input, JSON.stringify(plan));
+    assert.match(sync().stderr, /Local planning content changed/);
+    assert.ok(fs.readFileSync(path.join(bundle, 'index.html'), 'utf8').endsWith('external edit'));
+    assert.deepEqual(fs.readdirSync(path.join(bundle, 'history')), ['revision-2.json']);
   } finally {
     fs.rmSync(temp, {recursive: true, force: true});
   }

@@ -24,4 +24,6 @@ Wait for the user to confirm the revision they have seen before scaffolding, cre
 
 Once confirmed, proceed through the authorized scope without repeatedly asking about routine reversible steps.
 
+After completing and validating the authorized work, publish the delivered view inside the target Skill using the [planning ledger](../planning-artifact.md#deliver-and-maintain-the-planning-ledger). A review draft stays outside the target. Every implemented edit, including a narrow correction, gets a new delivered revision and a concise record of what changed, why, and what was verified.
+
 Read-only review does not authorize editing. Test authorization does not authorize patching. Regression evidence does not authorize an automatic next iteration.

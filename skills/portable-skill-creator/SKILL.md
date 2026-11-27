@@ -127,6 +127,8 @@ After confirmation:
 - use deterministic scripts for fixed, fragile, high-risk, or mechanically verifiable steps;
 - never claim a missing capability is satisfied by an unverified substitute.
 
+For every delivered creation or update, finish the [planning ledger](references/planning-artifact.md#deliver-and-maintain-the-planning-ledger) in the target Skill. Include the implemented plan, generator and revision history. Link the stable HTML from the target `SKILL.md`. This also applies to a narrow authorized correction. If the target has no prior ledger, start from the earliest verified plan or a documented baseline.
+
 For nested Skill dependencies, resolve the exact logical name from the target runtime, read the callee's current complete instructions, execute its documented contract, and return to the caller's named main-line point. Naming another Skill in prose is not dependency injection.
 
 ### 7. Validate Disk, Format, Knowledge, Portability, And Capabilities
@@ -144,6 +146,7 @@ Run applicable gates separately:
 9. inspect the real artifact against the output contract;
 10. validate the user-facing ledger against the business flow: node/edge fidelity, explicit mapping to execution records, truthful status and freshness, node-level result/evidence access, and local-update/reuse highlights; confirm that merely viewing the ledger changes no run data;
 11. exercise node traceability with actual files: successful completion, failed acceptance, input/strategy changes, missing outputs, independent-branch reuse, interrupted execution and a local rerun. Verify that old evidence survives and affected downstream results are marked stale.
+12. verify that the target's planning HTML describes the delivered behavior, that the source regenerates it, and that revisions and the required planning files survive packaging or handoff. Check the actual artifact inventory and privacy boundary before distribution.
 
 For knowledge-compiled/hybrid Skills, additionally audit the runtime read set: list the files loaded before the first expensive analysis call, verify that each belongs to the current node, and verify that later-node topics and maintenance files remain unloaded. Treat eager full-layer loading as a validation failure even when every file is valid individually.
 

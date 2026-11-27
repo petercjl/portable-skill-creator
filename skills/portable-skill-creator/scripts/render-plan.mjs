@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 
 const english = {
   revision: 'Revision', input: 'Input', output: 'Output', flow: 'Business Flow',
@@ -8,6 +9,8 @@ const english = {
   exception: 'When information is missing', acceptance: 'Acceptance',
   open: 'Open decisions', scope: 'Implementation scope', verification: 'Validation plan',
   confirmation: 'Confirm this revision before generating the Skill.',
+  delivered: 'Skill guide', history: 'Revision history', reason: 'Why', validated: 'Validation',
+  template: 'Template', skillVersion: 'Skill version', deliveredFooter: 'This guide accompanies the delivered Skill.',
 };
 const chinese = {
   revision: '方案版本', input: '输入', output: '输出', flow: '业务流程',
@@ -16,6 +19,8 @@ const chinese = {
   exception: '信息不足时', acceptance: '验收',
   open: '待确认事项', scope: '实施范围', verification: '验证计划',
   confirmation: '请确认这一版方案后，再生成 Skill。',
+  delivered: 'Skill 使用说明', history: '修订历史', reason: '修改原因', validated: '验收结果',
+  template: '模板', skillVersion: 'Skill 版本', deliveredFooter: '本页随 Skill 一起交付。',
 };
 const flowFields = ['input', 'work', 'handoff'];
 const strategyFields = ['method', 'evidence', 'decision', 'exception', 'acceptance'];
@@ -25,14 +30,14 @@ function nonempty(value, field) {
   return value.trim();
 }
 
-function readPlan(path) {
+export function readPlan(path) {
   const contents = readFileSync(path, 'utf8');
   const plan = JSON.parse(contents);
   const required = ['language', 'title', 'summary', 'input', 'output', 'scope', 'verification'];
   for (const key of required) plan[key] = nonempty(plan[key], key);
   if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(plan.language)) throw new Error('Invalid language tag');
   if (!Number.isSafeInteger(plan.revision) || plan.revision < 1) throw new Error('Invalid revision');
-  if (!['READY', 'BLOCKED'].includes(plan.status)) throw new Error('Invalid review status');
+  if (!['READY', 'BLOCKED', 'DELIVERED'].includes(plan.status)) throw new Error('Invalid review status');
   if (!Array.isArray(plan.steps) || !plan.steps.length) throw new Error('At least one step is required');
   for (const [index, step] of plan.steps.entries()) {
     for (const key of ['name', ...flowFields, ...strategyFields]) {
@@ -42,6 +47,26 @@ function readPlan(path) {
   if (!Array.isArray(plan.openDecisions)) throw new Error('openDecisions must be an array');
   plan.openDecisions = plan.openDecisions.map((item) => nonempty(item, 'openDecisions'));
   if (plan.status === 'BLOCKED' && !plan.openDecisions.length) throw new Error('A blocked plan must show what is needed');
+  if (plan.status === 'DELIVERED') {
+    if (plan.openDecisions.length) throw new Error('A delivered plan cannot include open decisions');
+    if (plan.template?.name !== 'skill-flow-explainer' || !/^[a-f0-9]{64}$/.test(plan.template.sha256)) {
+      throw new Error('A delivered plan must identify its original template');
+    }
+    nonempty(plan.template.version, 'template.version');
+    if (!Array.isArray(plan.changeHistory) || !plan.changeHistory.length ||
+        plan.changeHistory.at(-1).revision !== plan.revision) {
+      throw new Error('Revision history must end at the delivered revision');
+    }
+    for (const [index, entry] of plan.changeHistory.entries()) {
+      if (!Number.isSafeInteger(entry.revision) || entry.revision < 1 ||
+          (index && plan.changeHistory[index - 1].revision + 1 !== entry.revision)) {
+        throw new Error('Invalid revision history order');
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) throw new Error('Invalid revision date');
+      for (const key of ['change', 'reason', 'validation']) nonempty(entry[key], key);
+      if (entry.skillVersion !== undefined) nonempty(entry.skillVersion, 'skillVersion');
+    }
+  }
   return {...plan, sourceHash: createHash('sha256').update(contents).digest('hex')};
 }
 
@@ -60,7 +85,8 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (character) => ({
 })[character]);
 const markdownText = (value) => escape(value).replace(/[\\`*_\[\]()~|#!]/g, '\\$&');
 const stepTitle = (step, index) => String(index + 1) + '. ' + step.name;
-const revisionLabel = (plan, labels) => labels.revision + ' ' + plan.revision + ' · ' + plan.status;
+const revisionLabel = (plan, labels) => labels.revision + ' ' + plan.revision + ' · ' +
+  (plan.status === 'DELIVERED' ? labels.delivered : plan.status);
 
 function toMarkdown(plan, labels) {
   const lines = ['# ' + markdownText(plan.title), '', markdownText(revisionLabel(plan, labels)), '', markdownText(plan.summary), ''];
@@ -79,7 +105,19 @@ function toMarkdown(plan, labels) {
     for (const decision of plan.openDecisions) lines.push('- ' + markdownText(decision));
     lines.push('');
   }
-  lines.push(field(plan, 'scope'), '', field(plan, 'verification'), '', markdownText(labels.confirmation), '');
+  lines.push(field(plan, 'scope'), '', field(plan, 'verification'), '');
+  if (plan.status === 'DELIVERED') {
+    lines.push('## ' + markdownText(labels.history), '');
+    for (const entry of [...plan.changeHistory].reverse()) {
+      lines.push('- **' + markdownText(labels.revision + ' ' + entry.revision + ' · ' + entry.date) + '** — ' +
+        markdownText(entry.change), '  ' + field(entry, 'reason'), '  ' +
+        field({validated: entry.validation}, 'validated'), '');
+      if (entry.skillVersion) lines.push('  ' + field(entry, 'skillVersion'), '');
+    }
+    lines.push(markdownText(labels.deliveredFooter), '');
+  } else {
+    lines.push(markdownText(labels.confirmation), '');
+  }
   return lines.join('\n');
 }
 
@@ -91,7 +129,7 @@ function planningView(data) {
     root.querySelector(selector).textContent = text;
   };
   document.documentElement.lang = view.language;
-  set('#header .meta .chip:last-child', english ? 'Plan review' : '规划审阅');
+  set('#header .meta .chip:last-child', view.history ? labels.delivered : english ? 'Plan review' : '规划审阅');
   set('#header .meta .chip:nth-child(2)', data.nodes.length + (english ? ' steps' : ' 个业务步骤'));
   set('#header details summary', english ? 'Plan content hash' : '方案内容标识');
   const columns = document.querySelectorAll('.columns span');
@@ -151,11 +189,41 @@ function planningView(data) {
   details.textContent = view.verification;
   verification.append(heading, details);
   extra.append(verification);
-  set('footer', labels.confirmation);
+  if (view.history) {
+    const history = document.createElement('section');
+    history.className = 'section';
+    const title = document.createElement('h2');
+    title.textContent = labels.history;
+    history.append(title);
+    for (const entry of [...view.history].reverse()) {
+      const revision = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = labels.revision + ' ' + entry.revision + ' · ' + entry.date + ' · ' + entry.change;
+      revision.append(summary);
+      for (const [label, text] of [[labels.reason, entry.reason], [labels.validated, entry.validation],
+        [labels.skillVersion, entry.skillVersion]]) {
+        if (!text) continue;
+        const line = document.createElement('p');
+        line.textContent = label + ' — ' + text;
+        revision.append(line);
+      }
+      history.append(revision);
+    }
+    const provenance = document.createElement('p');
+    provenance.className = 'muted evidence-path';
+    provenance.textContent = labels.template + ' — ' + view.template.name + ' ' + view.template.version +
+      ' · SHA-256 ' + view.template.sha256;
+    history.append(provenance);
+    extra.append(history);
+  }
+  set('footer', view.history ? labels.deliveredFooter : labels.confirmation);
 }
 
 function toHtml(plan, labels, templatePath) {
   const template = readFileSync(templatePath, 'utf8');
+  if (plan.template && createHash('sha256').update(template).digest('hex') !== plan.template.sha256) {
+    throw new Error('TEMPLATE_HASH_MISMATCH: resolve the original template recorded in this plan');
+  }
   const slot = '__REPORT_DATA__';
   const close = '</body></html>';
   const markers = ['id="report-data"', 'id="header"', 'id="flow"', 'id="extra"', 'id="search"', 'id="kind"', 'id="expand"', 'id="collapse"'];
@@ -191,6 +259,7 @@ function toHtml(plan, labels, templatePath) {
     planning: {
       language: plan.language, labels, evidence: plan.steps.map((step) => step.evidence),
       verification: plan.verification,
+      ...(plan.status === 'DELIVERED' ? {history: plan.changeHistory, template: plan.template} : {}),
     },
   };
   const payload = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -198,16 +267,23 @@ function toHtml(plan, labels, templatePath) {
   return template.replace(slot, () => payload).replace(close, () => adapter + close);
 }
 
-try {
-  const [input, output, template, ...extra] = process.argv.slice(2);
-  if (!input || !output || !template || extra.length) {
-    throw new Error('Usage: node render-plan.mjs <plan.json> <new-plan.html> <skill-flow-explainer/assets/report.html>');
-  }
+export function renderPlan(input, template) {
   const plan = readPlan(input);
   const labels = labelsFor(plan);
-  writeFileSync(output, toHtml(plan, labels, template), {flag: 'wx', mode: 0o600});
-  process.stdout.write(toMarkdown(plan, labels));
-} catch (error) {
-  process.stderr.write(error.message + '\n');
-  process.exitCode = 1;
+  return {html: toHtml(plan, labels, template), markdown: toMarkdown(plan, labels)};
+}
+
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const [input, output, template, ...extra] = process.argv.slice(2);
+    if (!input || !output || !template || extra.length) {
+      throw new Error('Usage: node render-plan.mjs <plan.json> <new-plan.html> <skill-flow-explainer/assets/report.html>');
+    }
+    const rendered = renderPlan(input, template);
+    writeFileSync(output, rendered.html, {flag: 'wx', mode: 0o600});
+    process.stdout.write(rendered.markdown);
+  } catch (error) {
+    process.stderr.write(error.message + '\n');
+    process.exitCode = 1;
+  }
 }
