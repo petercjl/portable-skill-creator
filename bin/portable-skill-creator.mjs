@@ -8,7 +8,7 @@ const contracts={
   'doctor':['python'], 'prepare':['python','state-dir'],
   'validate':['path','profile','mode','python','state-dir'],
   'skill source':['name'], 'skill status':['agent','target'],
-  'skill install':['agent','target'], 'skill update':['agent','target'],
+  'skill install':['agent','target'], 'skill update':['agent','target'], 'skill migrate':['agent','target','from-package'],
   'update check':['state-dir'], 'update status':['state-dir'],
   'update install':['agent','target','yes','state-dir']
 };
@@ -38,6 +38,10 @@ try {
     if(o.name&&o.name!==c.name) c.fail('SKILL_NOT_FOUND','Unknown logical Skill');
     result={...manifest,ok:true,name:c.name,package:c.pkg.name,version:c.pkg.version,path:c.source,complete:true,skills:[{ok:true,name:c.name,package:c.pkg.name,version:c.pkg.version,path:c.source}]};
   } else if(cmd==='skill status') result=c.status(o);
+  else if(cmd==='skill migrate') {
+    if(!o['from-package']) c.fail('INVALID_ARGUMENT','Supply the declared --from-package for scope migration');
+    result=c.install(o);
+  }
   else if(cmd==='skill install'||cmd==='skill update') result=c.install(o);
   else if(cmd==='doctor') result=c.doctor(o);
   else if(cmd==='prepare'||cmd==='validate') {

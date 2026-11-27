@@ -1,8 +1,7 @@
 name: Publish npm package
 
+# Historical remote workflow. The canonical release path is local.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       release:

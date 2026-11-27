@@ -1,8 +1,8 @@
 {
   "ok": true,
   "schemaVersion": 1,
-  "package": "@petercjl/portable-skill-creator",
-  "version": "0.2.1",
+  "package": "@lumyne/portable-skill-creator",
+  "version": "0.2.2",
   "skills": [
     "portable-skill-creator"
   ],
@@ -246,6 +246,30 @@
         }
       },
       "sideEffects": "package-and-skill-update"
+    },
+    "skill migrate": {
+      "options": {
+        "--json": {
+          "type": "boolean"
+        },
+        "--help": {
+          "type": "boolean"
+        },
+        "--agent": {
+          "type": "string"
+        },
+        "--target": {
+          "type": "string"
+        },
+        "--from-package": {
+          "type": "string",
+          "enum": [
+            "@petercjl/portable-skill-creator"
+          ],
+          "required": true
+        }
+      },
+      "sideEffects": "local-write"
     }
   },
   "maintenanceContract": {
@@ -397,7 +421,12 @@
     "hostRegistrationRequired": true,
     "installationMode": "copy",
     "sharedLinksAllowed": false,
-    "isolatedRuntimeRequired": true
+    "isolatedRuntimeRequired": true,
+    "scopeMigration": {
+      "fromPackage": "@petercjl/portable-skill-creator",
+      "command": "skill migrate --from-package @petercjl/portable-skill-creator --agent {agent} --target {target} --json",
+      "preservesBackup": true
+    }
   },
   "automaticUpdates": {
     "trigger": "ordinary task entry prepare and validate",
@@ -415,8 +444,15 @@
     "defaultMode": "notify"
   },
   "historicalUpdater": {
-    "status": "first-release",
-    "previousPublishedVersions": []
+    "status": "explicit-scope-migration",
+    "previousPublishedVersions": [
+      "0.1.0",
+      "0.2.0",
+      "0.2.1"
+    ],
+    "previousPackage": "@petercjl/portable-skill-creator",
+    "automaticScopeSwitch": false,
+    "handoff": "Install the new package explicitly, then use its skill migrate command for the original managed target."
   },
   "generationAssets": {
     "nodeLedger": {

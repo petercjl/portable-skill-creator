@@ -9,7 +9,7 @@ Build maintainable Agent Skills without copying or shadowing the current platfor
 
 ## Package Runtime
 
-This Skill is distributed by `@petercjl/portable-skill-creator`. At ordinary task entry, run `node <this Skill directory>/.runtime/bin/portable-skill-creator.mjs prepare --json` for bounded update detection and dependency diagnosis, then return to Authority And Dynamic Composition below. A source checkout uses the package's `bin/portable-skill-creator.mjs` entry. Updates are advisory; installation requires explicit authorization. `PORTABLE_SKILL_UPDATE_CHECK=0` disables detection. The package does not supply or replace the host's base creator.
+This Skill is distributed by `@lumyne/portable-skill-creator`. At ordinary task entry, run `node <this Skill directory>/.runtime/bin/portable-skill-creator.mjs prepare --json` for bounded update detection and dependency diagnosis, then return to Authority And Dynamic Composition below. A source checkout uses the package's `bin/portable-skill-creator.mjs` entry. Updates are advisory; installation requires explicit authorization. `PORTABLE_SKILL_UPDATE_CHECK=0` disables detection. The package does not supply or replace the host's base creator.
 
 Bundled deterministic checks are available through `validate --path <absolute target Skill directory> --profile <profile> --mode <direct|hybrid|knowledge-compiled> --json`. The current Agent separately runs its dynamically resolved base creator's format validator. Required capabilities are base-creator resolution, safe filesystem access, command execution, Node.js 22+, and Python 3.10+. Any Agent satisfying these contracts may use the generic adapter; named adapters retain their own dated evidence. Resolve nested Skills by exact logical name from the current host's catalog/configured roots and read their complete instructions; missing dependencies return `DEPENDENCY_MISSING` and the required logical name.
 
@@ -24,6 +24,8 @@ Bundled deterministic checks are available through `validate --path <absolute ta
 If the user explicitly asks to use only the bundled/system `skill-creator`, do not apply this extension. A generic request to create or update a Skill is not that exception.
 
 ## Main Line
+
+**Every new Skill starts with a user-facing plan.** Apply this rule to every creation request, including a simple Skill or an instruction to go straight to implementation. Use the business-flow and per-step strategy method below. End that pass with the plan and wait for the user to confirm that specific plan before generating the Skill.
 
 ### 1. Classify The Task And Target
 
@@ -101,17 +103,17 @@ When the Skill targets multiple Agents or uses platform-specific tools, define l
 
 ### 5. Planning And Confirmation Gate
 
-For a new Skill, a substantial redesign, a creator enhancement, or a cross-Agent migration, the first pass is planning only:
+For every new Skill, and for a substantial redesign, creator enhancement, or cross-Agent migration, the first pass is planning only. Present:
 
 - proposed target and location;
-- I → S → O;
+- I → S → O, with the business flow and the strategy for each step presented separately;
 - knowledge decision and gaps;
 - control, knowledge, execution, capability, and evaluation structure;
 - files to create or update;
 - validation plan;
 - `READY` or `BLOCKED`.
 
-Do not write, install, change routing rules, or mutate external systems until the user confirms the plan. A narrow, already-authorized correction may proceed without repeating a full planning gate.
+An initial request to create a Skill authorizes planning. Confirmation must refer to the plan already presented to the user. While waiting, stop before scaffolding, writing Skill files, installing, registering, or delegating implementation. If the user changes the plan, present the revised plan and obtain confirmation before implementation. The narrow-correction exception applies only to authorized edits of an existing Skill.
 
 ### 6. Implement Without Leakage Or Silent Degradation
 

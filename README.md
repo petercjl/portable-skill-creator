@@ -1,4 +1,4 @@
-# @petercjl/portable-skill-creator
+# @lumyne/portable-skill-creator
 
 面向具备所需能力的任意 Agent，创建、更新、审查和迁移可维护的 Skill。包含创作主线、按需读取的知识层、能力合同与确定性校验器。
 
@@ -6,19 +6,21 @@
 
 把下面的提示词发送给当前使用的 Agent：
 
-> 请安装 @petercjl/portable-skill-creator。
+> 请安装 @lumyne/portable-skill-creator。
 
 当前 Agent 识别自己的 Skill 目录，完成包管理安装、资源同步与发现检查。所需环境为 Node.js 22+、Python 3.10+、文件与命令执行能力，以及宿主提供的基础 `skill-creator`。安装不授予其他服务权限。
 
 ## 更新
 
-> 请更新 @petercjl/portable-skill-creator。
+> 请更新 @lumyne/portable-skill-creator。
+
+从旧版迁移时，发送「请把我当前 Agent 的 portable-skill-creator 从 @petercjl 迁移到 @lumyne」。迁移会校验旧安装并保留备份。详见 [更新合同](UPDATE.md#从旧-npm-scope-迁移)。
 
 ## 使用
 
 > 请用 portable-skill-creator，把我提供的流程制作成可复用的 Skill。
 
-也可提出审查、优化或迁移需求，并附上目标 Skill。创建时先梳理业务流程，再完善独立策略；自然语言、已有资料和可选脑图均可作为输入。
+也可提出审查、优化或迁移需求，并附上目标 Skill。每次新建 Skill 都先给用户看业务流程和逐步策略，等用户确认方案后再生成。自然语言、已有资料和可选脑图均可作为输入。
 
 生成的 Skill 按用户熟悉的业务流程图展示运行台账，保留业务节点、顺序和分支；节点直接呈现状态、简短结果与产物入口，展开后查看策略、证据、历史和技术明细。策略更新时在相同业务图中标明受影响节点及沿用结果。台账记录包括：输入与策略依据、输出文件、结论、验收和历史轮次。可以查询某个节点的真实结果，追溯其上游证据，并规划受影响节点的局部重跑。文件型工作流提供独立的 Python 台账生成模板，目标 Skill 负责业务判断和执行授权。
 

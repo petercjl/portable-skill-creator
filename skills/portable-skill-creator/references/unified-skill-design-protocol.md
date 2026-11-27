@@ -16,7 +16,7 @@ Classify the request before editing:
 
 Do not treat review authorization as edit authorization. Do not treat a successful design-conversation run as a clean test.
 
-For a new Skill, substantial redesign, creator enhancement, or cross-Agent migration, produce the design and validation plan first. Write only after user confirmation. A narrow correction within already authorized scope does not require repeating the full gate.
+For every new Skill, present the design and validation plan first, including a simple Skill or a request to implement immediately. Separate the business flow and step-by-step strategies. Generate the Skill only after the user confirms the plan already presented. Substantial redesigns, creator enhancements, and cross-Agent migrations also pass through planning and confirmation. A narrow authorized correction to an existing Skill does not require repeating the full gate.
 
 ## 2. Definition Contract
 

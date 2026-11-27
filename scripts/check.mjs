@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {root,pkg,source,files,readJSON,validate} from '../lib/core.mjs';
 
 assert.equal(readJSON(path.join(root,'capabilities.json')).version,pkg.version,'capabilities version drift');
+assert.equal(readJSON(path.join(root,'capabilities.json')).package,pkg.name,'capabilities package drift');
 assert.equal(readJSON(path.join(source,'skill-manifest.json')).version,pkg.version,'Skill version drift');
 assert.equal(readJSON(path.join(source,'skill-manifest.json')).package,pkg.name);
 for(const f of ['README.md','INSTALL.md','UPDATE.md','LICENSE']) assert.ok(fs.statSync(path.join(root,f)).size>0);

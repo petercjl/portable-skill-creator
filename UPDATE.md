@@ -2,7 +2,7 @@
 
 用户入口：
 
-> 请更新 @petercjl/portable-skill-creator。
+> 请更新 @lumyne/portable-skill-creator。
 
 当前 Agent 先从本次明确选定的 Skill 目录读取托管回执，核对 `skill status`，并确认目标、所有权与本地改动。完整匹配的当前回执可用于只读验证，宿主发现独立核对。
 
@@ -13,6 +13,14 @@
 注册/刷新由当前宿主完成。核对 CLI、Skill manifest、回执版本与哈希后，再加载新 Skill；其他 Agent 保持各自安装。
 
 ## 恢复
+
+### 从旧 npm scope 迁移
+
+> 请把我当前 Agent 的 portable-skill-creator 从 @petercjl 迁移到 @lumyne。
+
+由当前 Agent 安装新包的精确版本，核对目标目录中的旧包回执及 Agent 标识。用新包入口执行 `skill migrate --from-package @petercjl/portable-skill-creator --agent <原回执中的 Agent> --target <原 Skill 目录> --json`。命令验证原有归属和本地改动，将完整恢复副本保存到宿主发现目录之外，再替换相同目标。检查 `migratedFrom`、备份和目标自有入口的当前回执。旧包的自动更新仍查询原 scope，迁移由新包显式执行。未迁移的其他宿主继续按原配置使用。
+
+### 常规更新恢复
 
 离线、超时或无效注册表响应保留现有安装。更新获取后同步失败时，错误回执给出 transaction 与 candidateEntry；读取 transaction/operation.json 和实际目标状态，复用该候选入口执行 `skill update`，避免再次获取。完整原始快照位于 transaction/before 或安装回执的 backup/skill。迁移失败、编辑冲突和锁竞争保持未完成状态，先检查证据再恢复。恢复备份或删除锁前核实所有权与运行任务。回滚时保留当前目录的新备份，再以验证过的旧快照恢复，并复核状态。
 

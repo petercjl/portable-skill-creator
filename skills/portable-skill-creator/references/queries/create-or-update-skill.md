@@ -12,4 +12,4 @@ Read:
 
 At main-line step 4, enter `queries/design-node-observability.md` to define runtime records and partial reruns; keep that implementation detail deferred during business-flow discovery.
 
-Return to Main Line Step 2 with the business-flow outline, step-level strategy sources, and I→S→O contract; then stop at the confirmation gate before writing unless the current change is already authorized.
+Return to Main Line Step 2 with the business-flow outline, step-level strategy sources, and I→S→O contract. For every new Skill, present the plan and wait for the user to confirm that plan before writing or scaffolding. A request for direct implementation still starts at the planning gate. The narrow-correction exception only applies to an existing Skill within previously authorized scope.
