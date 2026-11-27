@@ -3,6 +3,7 @@
 ## 2026-11-27
 
 - Generate text and standalone HTML from one plan revision. Pair each business step with its corresponding strategy, drawing on Skill Flow Explainer.
+- Render planning HTML through Skill Flow Explainer's original viewer, with proposal and review labels.
 
 ## 2026-10-30
 

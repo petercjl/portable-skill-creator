@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const english = {
@@ -25,7 +26,8 @@ function nonempty(value, field) {
 }
 
 function readPlan(path) {
-  const plan = JSON.parse(readFileSync(path, 'utf8'));
+  const contents = readFileSync(path, 'utf8');
+  const plan = JSON.parse(contents);
   const required = ['language', 'title', 'summary', 'input', 'output', 'scope', 'verification'];
   for (const key of required) plan[key] = nonempty(plan[key], key);
   if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(plan.language)) throw new Error('Invalid language tag');
@@ -40,7 +42,7 @@ function readPlan(path) {
   if (!Array.isArray(plan.openDecisions)) throw new Error('openDecisions must be an array');
   plan.openDecisions = plan.openDecisions.map((item) => nonempty(item, 'openDecisions'));
   if (plan.status === 'BLOCKED' && !plan.openDecisions.length) throw new Error('A blocked plan must show what is needed');
-  return plan;
+  return {...plan, sourceHash: createHash('sha256').update(contents).digest('hex')};
 }
 
 function labelsFor(plan) {
@@ -81,61 +83,129 @@ function toMarkdown(plan, labels) {
   return lines.join('\n');
 }
 
-const css = [
-  ':root{color-scheme:light;--ink:#182a25;--muted:#52655e;--line:#dbe5df;--green:#146450;--paper:#fff}',
-  '*{box-sizing:border-box}body{margin:0;background:#f0f5f2;color:var(--ink);font:16px/1.6 system-ui,sans-serif}',
-  'main{width:min(72rem,calc(100% - 2rem));margin:2rem auto 3rem}',
-  'h1,h2,h3,p{overflow-wrap:anywhere}h1{margin:.2rem 0;font-size:clamp(1.9rem,5vw,3.4rem);line-height:1.2}',
-  'h2{font-size:1.25rem;margin:0 0 .5rem}h3{font-size:1.05rem;margin:0 0 .8rem}',
-  '.hero,.panel,.review{border:1px solid var(--line);border-radius:1rem;padding:1.2rem;background:var(--paper)}',
-  '.hero{border-top:5px solid var(--green);padding:clamp(1rem,4vw,2.2rem);margin-bottom:1.5rem}',
-  '.meta{display:inline-block;background:#e5f2ea;color:var(--green);font-weight:700;border-radius:1rem;padding:.1rem .7rem;font-size:.9rem}',
-  '.lead,dd,li,p{white-space:pre-wrap;overflow-wrap:anywhere}.lead{color:var(--muted)}',
-  '.step{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.7rem;margin:.8rem 0}',
-  '.flow{border-left:4px solid #639b85}.strategy{background:#f9fcfa}',
-  'dl{margin:0;display:grid;gap:.25rem}dt{font-weight:700;color:var(--green)}dd{margin:0 0 .45rem}',
-  '.review{margin-top:1.25rem}.decisions{margin-top:1.25rem;background:#fff8e7;border-color:#e4d4a8}',
-  'footer{margin:1.25rem 0;color:var(--muted);font-weight:650}',
-  '@media(max-width:42rem){main{margin-top:1rem}.step{grid-template-columns:minmax(0,1fr);gap:.35rem}.strategy{margin-inline-start:.65rem}}',
-  '@media print{body{background:#fff}main{margin:0;width:100%}.step{break-inside:avoid}}',
-].join('\n');
+function planningView(data) {
+  const view = data.planning;
+  const labels = view.labels;
+  const english = view.language !== 'zh-CN';
+  const set = (selector, text, root = document) => {
+    root.querySelector(selector).textContent = text;
+  };
+  document.documentElement.lang = view.language;
+  set('#header .meta .chip:last-child', english ? 'Plan review' : '规划审阅');
+  set('#header .meta .chip:nth-child(2)', data.nodes.length + (english ? ' steps' : ' 个业务步骤'));
+  set('#header details summary', english ? 'Plan content hash' : '方案内容标识');
+  const columns = document.querySelectorAll('.columns span');
+  columns[0].textContent = labels.flow;
+  columns[2].textContent = labels.strategy;
+  const search = document.querySelector('#search');
+  if (english) {
+    search.placeholder = 'Search strategies';
+    search.setAttribute('aria-label', 'Search strategies');
+    const selector = document.querySelector('#kind');
+    selector.setAttribute('aria-label', 'Filter by type');
+    const kinds = {'': 'All content', 策略: 'Strategy', 工具: 'Tool', 规则: 'Rule', 验收: 'Acceptance'};
+    for (const option of selector.options) {
+      option.value = option.value;
+      option.textContent = kinds[option.value];
+    }
+  }
+  set('#expand', english ? 'Expand all evidence' : '展开全部依据');
+  set('#collapse', english ? 'Collapse evidence' : '收起依据');
+  const ioLabels = document.querySelectorAll('#header .io b');
+  ioLabels[0].textContent = labels.input;
+  ioLabels[1].textContent = labels.output;
+  const rows = document.querySelectorAll('#flow .row');
+  for (const [index, row] of rows.entries()) {
+    const business = row.querySelector('.business');
+    const fieldLabels = business.querySelectorAll('label');
+    fieldLabels[0].textContent = labels.input;
+    fieldLabels[1].textContent = labels.handoff;
+    const nodeNumber = String(index + 1).padStart(2, '0');
+    set('.number', nodeNumber + (english ? ' / Step' : ' / 业务步骤'), business);
+    const dependency = business.querySelector('.muted');
+    if (dependency && english) dependency.textContent = 'Follows: ' + data.nodes[index - 1].title;
+    const items = row.querySelectorAll('.item');
+    for (const [itemIndex, item] of items.entries()) {
+      item.querySelector('.basis').remove();
+      const detail = item.querySelector('details');
+      if (itemIndex === 0) {
+        set('summary', labels.evidence, detail);
+        const quote = document.createElement('blockquote');
+        quote.textContent = view.evidence[index];
+        detail.append(quote);
+      } else {
+        detail.remove();
+      }
+      if (english) item.querySelector('.tag').textContent = ['Strategy', 'Rule', 'Rule', 'Acceptance'][itemIndex];
+    }
+    if (english) set('.empty', 'No strategy entries match the current filter.', row);
+  }
+  if (data.limitations.length) set('#extra .notice h2', labels.open);
+  const extra = document.querySelector('#extra');
+  extra.querySelector('details').remove();
+  const verification = document.createElement('section');
+  verification.className = 'section';
+  const heading = document.createElement('h2');
+  heading.textContent = labels.verification;
+  const details = document.createElement('p');
+  details.textContent = view.verification;
+  verification.append(heading, details);
+  extra.append(verification);
+  set('footer', labels.confirmation);
+}
 
-function toHtml(plan, labels) {
-  const fields = (item, keys) => '<dl>' + keys.map((key) => (
-    '<dt>' + escape(labels[key]) + '</dt><dd>' + escape(item[key]) + '</dd>'
-  )).join('') + '</dl>';
-  const flow = plan.steps.map((step, index) => {
-    const title = escape(stepTitle(step, index));
-    return '<section class="step" id="step-' + (index + 1) + '">' +
-      '<section class="panel flow"><h2>' + escape(labels.flow) + '</h2><h3>' + title + '</h3>' +
-      fields(step, flowFields) + '</section>' +
-      '<section class="panel strategy"><h2>' + escape(labels.strategy) + '</h2><h3>' + title + '</h3>' +
-      fields(step, strategyFields) + '</section></section>';
-  }).join('\n');
-  const open = plan.openDecisions.length
-    ? '<section class="panel decisions"><h2>' + escape(labels.open) + '</h2><ul>' +
-      plan.openDecisions.map((item) => '<li>' + escape(item) + '</li>').join('') + '</ul></section>'
-    : '';
-  return [
-    '<!doctype html><html lang="' + escape(plan.language) + '"><head><meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>' + escape(plan.title) + '</title><style>' + css + '</style></head><body><main>',
-    '<header class="hero"><span class="meta">' + escape(revisionLabel(plan, labels)) + '</span>',
-    '<h1>' + escape(plan.title) + '</h1><p class="lead">' + escape(plan.summary) + '</p>',
-    fields(plan, ['input', 'output']) + '</header>',
-    flow,
-    open,
-    '<section class="review">' + fields(plan, ['scope', 'verification']) + '</section>',
-    '<footer>' + escape(labels.confirmation) + '</footer></main></body></html>',
-  ].join('\n');
+function toHtml(plan, labels, templatePath) {
+  const template = readFileSync(templatePath, 'utf8');
+  const slot = '__REPORT_DATA__';
+  const close = '</body></html>';
+  const markers = ['id="report-data"', 'id="header"', 'id="flow"', 'id="extra"', 'id="search"', 'id="kind"', 'id="expand"', 'id="collapse"'];
+  if (template.split(slot).length !== 2 || template.split(close).length !== 2 ||
+      !markers.every((marker) => template.includes(marker))) {
+    throw new Error('INCOMPATIBLE_TEMPLATE: use skill-flow-explainer report template v0.1.1 or a compatible revision');
+  }
+  const fields = [['method', '策略'], ['decision', '规则'], ['exception', '规则'], ['acceptance', '验收']];
+  const nodes = plan.steps.map((step, index) => ({
+    id: 'step-' + (index + 1),
+    title: step.name,
+    purpose: step.work,
+    input: step.input,
+    output: step.handoff,
+    dependsOn: index === 0 ? [] : ['step-' + index],
+    items: fields.map(([key, kind]) => ({
+      kind, title: labels[key], text: step[key], basis: 'inferred', evidence: [],
+    })),
+  }));
+  const data = {
+    schemaVersion: 1,
+    title: plan.title,
+    skill: revisionLabel(plan, labels),
+    summary: plan.summary,
+    scope: labels.scope + ' — ' + plan.scope,
+    input: plan.input,
+    output: plan.output,
+    sourceHash: plan.sourceHash,
+    nodes,
+    branches: [],
+    limitations: plan.openDecisions,
+    files: [],
+    planning: {
+      language: plan.language, labels, evidence: plan.steps.map((step) => step.evidence),
+      verification: plan.verification,
+    },
+  };
+  const payload = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const adapter = '<script>(' + planningView.toString() + ')(d);</script>';
+  return template.replace(slot, () => payload).replace(close, () => adapter + close);
 }
 
 try {
-  const [input, output, ...extra] = process.argv.slice(2);
-  if (!input || !output || extra.length) throw new Error('Usage: node render-plan.mjs <plan.json> <new-plan.html>');
+  const [input, output, template, ...extra] = process.argv.slice(2);
+  if (!input || !output || !template || extra.length) {
+    throw new Error('Usage: node render-plan.mjs <plan.json> <new-plan.html> <skill-flow-explainer/assets/report.html>');
+  }
   const plan = readPlan(input);
   const labels = labelsFor(plan);
-  writeFileSync(output, toHtml(plan, labels), {flag: 'wx', mode: 0o600});
+  writeFileSync(output, toHtml(plan, labels, template), {flag: 'wx', mode: 0o600});
   process.stdout.write(toMarkdown(plan, labels));
 } catch (error) {
   process.stderr.write(error.message + '\n');
