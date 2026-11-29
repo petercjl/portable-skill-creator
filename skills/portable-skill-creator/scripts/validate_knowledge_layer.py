@@ -104,14 +104,8 @@ def validate_route_manifest(root: Path, findings: list[Finding]) -> int:
 def validate(root: Path, mode: str) -> dict:
     root = root.expanduser().resolve()
     findings: list[Finding] = []
-    if mode == "direct":
-        return {
-            "root": str(root),
-            "mode": mode,
-            "errors": 0,
-            "warnings": 0,
-            "findings": [],
-        }
+    if mode not in ("hybrid", "knowledge-compiled"):
+        raise ValueError("Knowledge mode must be hybrid or knowledge-compiled")
 
     for relative in REQUIRED_FILES:
         path = root / relative
@@ -142,6 +136,7 @@ def validate(root: Path, mode: str) -> dict:
             if (
                 target is not None
                 and target.is_file()
+                and target.is_relative_to(root / "references")
                 and "queries" not in target.relative_to(root / "references").parts
                 and target.name not in reserved
             ):
@@ -167,8 +162,10 @@ def validate(root: Path, mode: str) -> dict:
         findings.append(Finding("warning", "missing-recompile-boundary", "references/source-manifest.md", "State when the local knowledge layer must be recompiled."))
 
     skill_text = read_text(root / "SKILL.md")
-    if skill_text and not re.search(r"SCHEMA\.md|queries/|knowledge|知识", skill_text, re.I):
-        findings.append(Finding("warning", "missing-runtime-navigation", "SKILL.md", "Describe how runtime nodes enter the local knowledge layer."))
+    routes = {root / "references/index.md", *queries}
+    if not any((target := local_markdown_target(root, root / "SKILL.md", href)) in routes and target.is_file()
+               for href in LINK_RE.findall(skill_text)):
+        findings.append(Finding("error", "missing-runtime-navigation", "SKILL.md", "Link to the local knowledge index or an existing Markdown query from the Skill entry."))
     if skill_text and not ON_DEMAND_RE.search(skill_text):
         findings.append(Finding("error", "missing-on-demand-loading-contract", "SKILL.md", "State that knowledge is loaded only at the current knowledge-dependent node and later-node pages remain deferred."))
     for number, line in eager_load_lines(skill_text):
@@ -193,7 +190,7 @@ def validate(root: Path, mode: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("skill_directory", type=Path)
-    parser.add_argument("--mode", choices=("direct", "knowledge-compiled", "hybrid"), required=True)
+    parser.add_argument("--mode", choices=("knowledge-compiled", "hybrid"), required=True)
     parser.add_argument("--format", choices=("text", "json"), default="text")
     args = parser.parse_args()
 

@@ -21,7 +21,7 @@ Develop candidate strategies from three sources:
 | Source | Use | Boundary |
 | --- | --- | --- |
 | Agent proposal (`A`) | Suggest a method, comparison, branch, or quality standard for user review. | Keep it provisional until evidence or the user validates it; do not present it as an enterprise rule. |
-| Enterprise Wiki or other traceable knowledge (`W`) | Retrieve the relevant SOP, framework, case, or prior decision by the current step's question. | Check coverage, applicability, and currency; cite the actual page or source in the design ledger. |
+| User-authorized enterprise Wiki or other traceable knowledge (`W`) | Retrieve the relevant SOP, framework, case, or prior decision by the current step's question. | Check coverage, applicability, and currency; cite the actual page or source in the design ledger. |
 | User-supplied method (`U`) | Translate the user's business judgment and accepted standards into a reusable decision rule. | Preserve scope and intent; with authorization, compile reusable knowledge into the appropriate Wiki rather than leaving it only in conversation. |
 
 Verified platform behavior or external evidence (`E`) may validate, limit, or contradict a candidate from any source. When sources disagree, record the conflict and its scope; resolve material choices with the user or an authorized evidence check. Source labels describe provenance, not a blanket ranking of truth.
@@ -32,6 +32,6 @@ Use a compact strategy ledger during design:
 | --- | --- | --- | --- | --- |
 | One business step | One decision to make | `W`, `U`, `E`, or provisional `A` | What would verify the decision and output | What to do when it cannot be decided |
 
-Synthesize the accepted result into the correct layer: stable order, hard boundaries, and output contracts in `SKILL.md`; core domain judgment in independently referenced strategy pages; repeatable calculations or integrations in scripts/CLI; and candidate examples, quality baselines, and failures in development evaluation. Scale the strategy layer to the task: a simple judgment can use one compact reference page; knowledge-heavy Skills use a routed mini Wiki. Mechanical commands remain deterministic contracts. Pair each business node with its run-record and acceptance contract through the observability route at main-line step 4.
+Synthesize the accepted result into the correct layer: stable order, hard boundaries, and output contracts in `SKILL.md`; core domain judgment in independently referenced strategy pages; repeatable calculations or integrations in scripts/CLI; and candidate examples, quality baselines, and failures in development evaluation. Scale the strategy layer to the task: simple tasks can use one compact strategy topic and one query route; knowledge-heavy Skills can use more routes and topics. Mechanical commands remain deterministic contracts. Pair each business node with its run-record and acceptance contract through the observability route at main-line step 4.
 
 Before implementation, verify that every business step has a hand-off and that every judgment-heavy step has a strategy source or an explicit gap. The final design should read as a current, self-contained execution manual, not as a record of the discussion that produced it.

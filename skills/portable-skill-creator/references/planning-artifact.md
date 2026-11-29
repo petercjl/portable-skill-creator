@@ -13,6 +13,7 @@ Create a new local planning directory outside the target Skill and write a UTF-8
 | `revision`, `status` | Positive integer revision, `READY` or `BLOCKED` |
 | `input`, `output` | Overall user input and deliverable |
 | `steps` | Ordered nonempty array. Each entry has `name`, `input`, `work`, `handoff`, `method`, `evidence`, `decision`, `exception`, and `acceptance` as nonempty strings. Steps without a relevant branch or decision can describe that briefly. |
+| `knowledgeDesign` | For new or changed Skills, record `mode` (`hybrid` or `knowledge-compiled`), `profile` (`shareable`, `internal`, `platform`, or `local`), `wikiAccess` (`not-requested` or `user-authorized`), `entry` (relative path to `references/index.md` or a query), and `strategyFiles` (nonempty list of Markdown strategy files under `references/topics/`). Use lowercase ASCII file slugs and relative paths. Explain when each business node loads its route in the step strategy. Previously delivered plans remain readable. |
 | `openDecisions` | Array of user decisions, assumptions or unresolved information. Use an empty array when there are none. |
 | `scope`, `verification` | Implementation scope and validation plan, each a string |
 

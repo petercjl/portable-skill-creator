@@ -25,7 +25,7 @@ def write(path: Path, text: str) -> None:
 
 class KnowledgeLayerValidatorTest(unittest.TestCase):
     def make_valid_skill(self, root: Path) -> None:
-        write(root / "SKILL.md", "---\nname: demo\ndescription: demo\n---\nAt the current knowledge-dependent node, load only its route under references/queries/; later-node knowledge remains deferred.\n")
+        write(root / "SKILL.md", "---\nname: demo\ndescription: demo\n---\nAt the current knowledge-dependent node, load only the [route](references/queries/how-to.md); later-node knowledge remains deferred.\n")
         write(root / "references/SCHEMA.md", "# Schema\n")
         write(root / "references/index.md", "# Index\n")
         write(root / "references/log.md", "# Log\n")
@@ -55,11 +55,13 @@ class KnowledgeLayerValidatorTest(unittest.TestCase):
             self.assertGreater(report["errors"], 0)
             self.assertIn("query-without-topic-route", rules)
 
-    def test_direct_mode_skips_knowledge_contract(self) -> None:
+    def test_rejects_direct_and_single_file(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            report = MODULE.validate(Path(directory), "direct")
-            self.assertEqual(report["errors"], 0)
-            self.assertEqual(report["findings"], [])
+            root = Path(directory)
+            write(root / "SKILL.md", "# One file\n")
+            with self.assertRaises(ValueError):
+                MODULE.validate(root, "direct")
+            self.assertGreater(MODULE.validate(root, "hybrid")["errors"], 0)
 
     def test_eager_full_layer_loading_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

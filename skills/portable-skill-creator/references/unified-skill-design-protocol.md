@@ -31,7 +31,7 @@ Build that contract in two passes:
 1. **Business flow:** from the user's task, identify accepted inputs, ordered work steps, decisions or hand-offs, and outputs. Keep this pass at the level of what must happen and what each step hands to the next; do not bury the business flow under tool commands or step-specific judgment rules.
 2. **Strategy per step:** for each step requiring judgment, state the question to resolve, how evidence is used, the decision standard, failure or uncertainty branch, and completion check. A mechanical step may need only a deterministic contract rather than a long strategy.
 
-Use three sources to develop a step's strategy: an Agent-proposed candidate reviewed by the user (`A` until accepted), relevant Wiki or other traceable enterprise knowledge (`W`, with scope and currency checked), and a method directly supplied or confirmed by the user (`U`). Verified platform or external evidence (`E`) may test or constrain any of them. Record which source supports each material rule, conflicts or missing coverage, and the point at which a proposed method becomes accepted. A reusable user-supplied method is a candidate for knowledge-base compilation, subject to the normal write authorization and provenance rules.
+Use three sources to develop a step's strategy: an Agent-proposed candidate reviewed by the user (`A` until accepted), explicitly authorized Wiki or other traceable enterprise knowledge (`W`, with scope and currency checked), and a method directly supplied or confirmed by the user (`U`). Verified platform or external evidence (`E`) may test or constrain any of them. Record which source supports each material rule, conflicts or missing coverage, and the point at which a proposed method becomes accepted. A reusable user-supplied method is a candidate for knowledge-base compilation, subject to the normal write authorization and provenance rules.
 
 Also state:
 
@@ -47,17 +47,9 @@ If a missing user choice would materially change the contract, ask. Otherwise ma
 
 Search available Skills, stable CLIs, APIs, schemas, SOPs, permitted knowledge bases, examples, and current platform documentation before inventing a new execution surface.
 
-The user does not need to know or request the three-layer method. During every creation or substantial update, detect whether the current user has an accessible Wiki or equivalent structured knowledge source. If one exists, use knowledge-compiled or hybrid internalization by default for non-trivial Skills. Keep direct internalization for genuinely simple, stable, mostly mechanical Skills. If no Wiki is accessible and the user did not request knowledge-based creation, use the ordinary direct method by default.
+Every new or updated Skill includes a routed local knowledge layer. Default to hybrid. Use knowledge-compiled when the task centers on compiling substantial user-authorized material.
 
-Before finalizing the mode, record a compact knowledge decision:
-
-- source status: accessible, unavailable, or requested-but-unavailable;
-- task complexity: simple or non-trivial;
-- coverage: sufficient, partial, none, or unknown;
-- critical gaps that would change strategy, facts, safety, or output;
-- selected mode and why the alternatives were rejected.
-
-Judge coverage with realistic user tasks and important decision-node questions. A large Wiki can still have no relevant knowledge. When coverage is partial, use a hybrid design and preserve an explicit gap register. When an accessible Wiki has no relevant coverage but the Skill is non-trivial, bootstrap the local knowledge layer from accepted design knowledge, user confirmation, and permitted verified evidence; label provenance and gaps honestly. If knowledge-based creation was explicitly requested but no source is accessible, stop and report the dependency rather than fabricating a Wiki-derived method.
+Record the selected mode, source authorization, coverage and critical gaps. When the user has not explicitly requested or authorized an enterprise Wiki, build the local layer using task inputs, accepted design decisions and permitted evidence. With explicit authorization, use only the specified source or authorized search scope. Assess coverage through realistic decision-node questions, and report gaps without fabricating provenance.
 
 Classify each important method source:
 
@@ -86,7 +78,6 @@ Private source material may inform the design but must not become a hidden runti
 
 Choose the internalization mode explicitly:
 
-- **direct**: encode a small, stable mechanical method as executable contracts; core domain judgment uses a compact separate strategy reference;
 - **knowledge-compiled**: compile an evolving body of judgment into a routed local mini Wiki;
 - **hybrid**: keep hard contracts in `SKILL.md` and soft domain judgment in the local Wiki.
 
@@ -94,7 +85,7 @@ For knowledge-compiled and hybrid designs, read and follow `knowledge-compiled-s
 
 During requirement discovery and design discussion, maintain a temporary design knowledge ledger containing accepted decisions, rejected alternatives and reasons, cases, counterexamples, trade-offs, evidence boundaries, hypotheses, gaps, and candidate evaluation cases. At implementation time, synthesize ledger content into the correct layer: hard contracts into `SKILL.md`, reusable soft knowledge into the mini Wiki, and tests/benchmarks/failure analysis into development evaluation. Do not ship raw chat history or private reasoning traces.
 
-Classify source contributions as `W` (accessible Wiki), `U` (user-confirmed), `E` (verified external/platform evidence), or `A` (Agent-derived method or hypothesis). Agent-derived material must not silently become a business fact.
+Classify source contributions as `W` (explicitly authorized Wiki), `U` (user-confirmed), `E` (verified external/platform evidence), or `A` (Agent-derived method or hypothesis). Agent-derived material must not silently become a business fact.
 
 ## 4. Skill Topology
 
@@ -145,7 +136,7 @@ Avoid duplicate sources of truth. The base/system creator is always loaded dynam
 
 Design reviews and regression reports are validation evidence, not automatic runtime dependencies. Do not ship `DESIGN-REVIEW.md`, changelogs, or test reports inside every Skill by default. Include a maintenance artifact only when the target runtime or user explicitly requires it and it passes the output/package policy.
 
-When a local mini Wiki is justified, its minimum navigation surface is `SCHEMA.md`, `index.md`, `log.md`, `source-manifest.md`, realistic `queries/` entries, and synthesized topic pages. The source manifest records `W/U/E/A` provenance, coverage, critical gaps, and recompilation boundaries. The runtime follows query routes and reads only the minimum needed pages; the source manifest is maintenance provenance rather than a default runtime reading list.
+The local mini Wiki’s minimum navigation surface is `SCHEMA.md`, `index.md`, `log.md`, `source-manifest.md`, realistic `queries/` entries, and synthesized topic pages. The source manifest records `W/U/E/A` provenance, coverage, critical gaps, and recompilation boundaries. The runtime follows query routes and reads only the minimum needed pages; the source manifest is maintenance provenance rather than a default runtime reading list.
 
 Physical separation under `references/` does not provide lazy loading. Each knowledge-dependent main-line node must name its trigger or retrieval question, the minimum route/pages it loads, and its return point. Do not create a global startup step that reads the whole mini Wiki. Later-node knowledge and maintenance pages remain deferred until needed. For multi-file routes on high-latency Agents, prefer one batched read or a deterministic route loader over one model turn per file.
 

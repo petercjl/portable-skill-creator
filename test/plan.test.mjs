@@ -28,6 +28,7 @@ test('plan renderer pairs the same ordered steps in offline HTML and Markdown', 
     summary: '查看交易变化', input: '店铺', output: '报告', openDecisions: ['待确认日期'],
     steps: [makeStep('取数', '读取平台数据'), makeStep('分析', '分析变化')],
     scope: '项目内', verification: '校验报告',
+    knowledgeDesign: {mode:'hybrid',profile:'shareable',wikiAccess:'not-requested',entry:'references/index.md',strategyFiles:['references/topics/review.md']},
   };
   const save = () => fs.writeFileSync(input, JSON.stringify(plan));
   const render = (output = html, view = template) => spawnSync(process.execPath, [renderer, input, output, view], {encoding: 'utf8'});
@@ -44,6 +45,8 @@ test('plan renderer pairs the same ordered steps in offline HTML and Markdown', 
     const data = JSON.parse(encoded);
     assert.equal(data.title, plan.title);
     assert.equal(data.skill, '方案版本 1 · READY');
+    assert.match(data.scope, /企业 Wiki：本次未请求/);
+    assert.match(rendered.stdout, /references\/topics\/review\.md/);
     assert.deepEqual(data.nodes.map(({id,title,dependsOn}) => [id,title,dependsOn]), [
       ['step-1','取数',[]], ['step-2','分析',['step-1']],
     ]);

@@ -2,7 +2,7 @@
   "ok": true,
   "schemaVersion": 1,
   "package": "@lumyne/portable-skill-creator",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "skills": [
     "portable-skill-creator"
   ],
@@ -120,7 +120,9 @@
           "type": "string"
         },
         "--mode": {
-          "type": "string"
+          "type": "string",
+          "enum": ["hybrid", "knowledge-compiled"],
+          "default": "hybrid"
         },
         "--python": {
           "type": "string"

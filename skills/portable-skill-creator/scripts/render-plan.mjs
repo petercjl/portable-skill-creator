@@ -27,6 +27,14 @@ const chinese = {
 const flowFields = ['input', 'work', 'handoff'];
 const strategyFields = ['method', 'evidence', 'decision', 'exception', 'acceptance'];
 
+function knowledgeDesignText(plan) {
+  if (!plan.knowledgeDesign) return '';
+  const {mode, profile, wikiAccess, entry, strategyFiles} = plan.knowledgeDesign;
+  return plan.language === 'zh-CN'
+    ? `知识层：${mode} / ${profile}。企业 Wiki：${wikiAccess === 'user-authorized' ? '用户已授权' : '本次未请求'}。按需读取入口：${entry}。策略文件：${strategyFiles.join('、')}。`
+    : `Knowledge layer: ${mode} / ${profile}. Enterprise Wiki: ${wikiAccess === 'user-authorized' ? 'user-authorized' : 'not requested'}. On-demand entry: ${entry}. Strategy files: ${strategyFiles.join(', ')}.`;
+}
+
 function nonempty(value, field) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(field + ' must be nonempty text');
   return value.trim();
@@ -47,6 +55,18 @@ export function readPlan(path) {
     }
   }
   if (!Array.isArray(plan.openDecisions)) throw new Error('openDecisions must be an array');
+  if (plan.knowledgeDesign !== undefined) {
+    const {mode, profile, wikiAccess, entry, strategyFiles} = plan.knowledgeDesign ?? {};
+    const relative = /^references\/(?:[\w-]+\/)*[\w-]+\.md$/u;
+    if (!['hybrid', 'knowledge-compiled'].includes(mode) ||
+        !['shareable', 'internal', 'platform', 'local'].includes(profile) ||
+        !['not-requested', 'user-authorized'].includes(wikiAccess) ||
+        typeof entry !== 'string' || !(entry === 'references/index.md' || relative.test(entry) && entry.startsWith('references/queries/')) ||
+        !Array.isArray(strategyFiles) || !strategyFiles.length ||
+        strategyFiles.some(file => typeof file !== 'string' || !/^references\/topics\/(?:[\w-]+\/)*[\w-]+\.md$/u.test(file))) {
+      throw new Error('Invalid knowledgeDesign: declare the mode, profile, Wiki authorization, local entry, and strategy topics');
+    }
+  }
   plan.openDecisions = plan.openDecisions.map((item) => nonempty(item, 'openDecisions'));
   if (plan.status === 'BLOCKED' && !plan.openDecisions.length) throw new Error('A blocked plan must show what is needed');
   if (plan.status === 'DELIVERED') {
@@ -97,6 +117,7 @@ function toMarkdown(plan, labels) {
   const lines = ['# ' + markdownText(plan.title), '', markdownText(revisionLabel(plan, labels)), '', markdownText(plan.summary), ''];
   const field = (item, key) => '**' + markdownText(labels[key]) + '** — ' + markdownText(item[key]);
   lines.push(field(plan, 'input'), '', field(plan, 'output'), '');
+  if (plan.knowledgeDesign) lines.push(markdownText(knowledgeDesignText(plan)), '');
   for (const [heading, fields] of [['flow', flowFields], ['strategy', strategyFields]]) {
     lines.push('## ' + markdownText(labels[heading]), '');
     for (const [index, step] of plan.steps.entries()) {
@@ -254,7 +275,7 @@ function toHtml(plan, labels, templatePath) {
     title: plan.title,
     skill: revisionLabel(plan, labels),
     summary: plan.summary,
-    scope: labels.scope + ' — ' + plan.scope,
+    scope: [labels.scope + ' — ' + plan.scope, knowledgeDesignText(plan)].filter(Boolean).join('\n\n'),
     input: plan.input,
     output: plan.output,
     sourceHash: plan.sourceHash,

@@ -11,7 +11,7 @@ Build maintainable Agent Skills without copying or shadowing the current platfor
 
 This Skill is distributed by `@lumyne/portable-skill-creator`. At ordinary task entry, run `node <this Skill directory>/.runtime/bin/portable-skill-creator.mjs prepare --json` for bounded update detection and dependency diagnosis, then return to Authority And Dynamic Composition below. A source checkout uses the package's `bin/portable-skill-creator.mjs` entry. Updates are advisory; installation requires explicit authorization. `PORTABLE_SKILL_UPDATE_CHECK=0` disables detection. The package does not supply or replace the host's base creator.
 
-Bundled deterministic checks are available through `validate --path <absolute target Skill directory> --profile <profile> --mode <direct|hybrid|knowledge-compiled> --json`. The current Agent separately runs its dynamically resolved base creator's format validator. Required capabilities are base-creator resolution, safe filesystem access, command execution, Node.js 22+, and Python 3.10+. Any Agent satisfying these contracts may use the generic adapter; named adapters retain their own dated evidence. Resolve nested Skills by exact logical name from the current host's catalog/configured roots and read their complete instructions; missing dependencies return `DEPENDENCY_MISSING` and the required logical name.
+Bundled deterministic checks are available through `validate --path <absolute target Skill directory> --profile <profile> --mode <hybrid|knowledge-compiled> --json`. The current Agent separately runs its dynamically resolved base creator's format validator. Required capabilities are base-creator resolution, safe filesystem access, command execution, Node.js 22+, and Python 3.10+. Any Agent satisfying these contracts may use the generic adapter; named adapters retain their own dated evidence. Resolve nested Skills by exact logical name from the current host's catalog/configured roots and read their complete instructions; missing dependencies return `DEPENDENCY_MISSING` and the required logical name.
 
 ## Authority And Dynamic Composition
 
@@ -19,7 +19,7 @@ Bundled deterministic checks are available through `validate --path <absolute ta
 2. Use the base creator for current format, scaffolding, metadata, editing, and base validation.
 3. Apply this Skill as the portability and method extension. Never copy the base creator into this package or create a writable Skill that shadows it.
 4. At the first knowledge-dependent node, read [references/SCHEMA.md](references/SCHEMA.md), [references/index.md](references/index.md), the recent part of [references/log.md](references/log.md), and only the query route matching that node. Do not load the knowledge layer merely because the Skill was invoked. Directory placement is not lazy loading: never turn `references/` into a startup reading list.
-5. Always read [references/unified-skill-design-protocol.md](references/unified-skill-design-protocol.md). For knowledge-based work also read [references/knowledge-compiled-skill-method.md](references/knowledge-compiled-skill-method.md). For cross-Agent tools or migration read [references/capability-contract-protocol.md](references/capability-contract-protocol.md), [references/platform-adapters.md](references/platform-adapters.md), and [references/portability-policy.md](references/portability-policy.md).
+5. Always read [references/unified-skill-design-protocol.md](references/unified-skill-design-protocol.md). For creation or update also read [references/knowledge-compiled-skill-method.md](references/knowledge-compiled-skill-method.md). For cross-Agent tools or migration read [references/capability-contract-protocol.md](references/capability-contract-protocol.md), [references/platform-adapters.md](references/platform-adapters.md), and [references/portability-policy.md](references/portability-policy.md).
 
 If the user explicitly asks to use only the bundled/system `skill-creator`, do not apply this extension. A generic request to create or update a Skill is not that exception.
 
@@ -53,7 +53,7 @@ Understand the recurring user problem before discussing files:
 
 Accept natural-language requirements, existing materials and optional diagrams. User-provided node directions are useful strategy seeds; when absent, propose methods from the business objective.
 
-Design in two passes. First write the business main line from the user's perspective: accepted inputs, the work to perform in order, decision/hand-off points, and outputs. This pass specifies **what happens**, not the method for every judgment. Then, for each step that needs judgment, define **how to do it**: the strategy question, decision standard, evidence, and QA. Draw strategies from three explicit sources—Agent proposals for user review, relevant Wiki or other traceable enterprise knowledge, and methods supplied by the user. Record provenance and unresolved gaps; an Agent proposal is not a confirmed business rule. Read [Business flow and strategy sources](references/topics/business-flow-and-strategy-sources.md) when creating or substantially redesigning a business Skill, via the current knowledge route.
+Design in two passes. First write the business main line from the user's perspective: accepted inputs, the work to perform in order, decision/hand-off points, and outputs. This pass specifies **what happens**, not the method for every judgment. Then, for each step that needs judgment, define **how to do it**: the strategy question, decision standard, evidence, and QA. Draw strategies from three explicit sources—Agent proposals for user review, enterprise Wiki or other traceable knowledge explicitly authorized by the user, and methods supplied by the user. Record provenance and unresolved gaps; an Agent proposal is not a confirmed business rule. Read [Business flow and strategy sources](references/topics/business-flow-and-strategy-sources.md) when creating or substantially redesigning a business Skill, via the current knowledge route.
 
 Define:
 
@@ -67,13 +67,7 @@ Search for existing Skills, stable CLIs, scripts, MCPs, APIs, schemas, SOPs, exa
 
 For an existing Skill, inspect its actual `SKILL.md`, referenced resources, scripts, capability declarations, adapters, metadata, and validation evidence before planning changes.
 
-Detect an accessible Wiki or equivalent source. Query it with realistic tasks and decision-node questions, then record:
-
-- source status: accessible, unavailable, or requested-but-unavailable;
-- complexity: simple or non-trivial;
-- coverage: sufficient, partial, none, or unknown;
-- critical gaps;
-- selected internalization mode: direct, knowledge-compiled, or hybrid.
+Use task inputs, confirmed design decisions and permitted evidence to build the local knowledge layer in every creation or update. Discover or access an enterprise Wiki only at the user’s explicit request or with their explicit authorization, and stay within that scope. Record source authorization, coverage, critical gaps, and the selected knowledge mode. Default to hybrid. Choose knowledge-compiled when the task calls for compiling substantial authorized source material.
 
 Maintain a temporary design knowledge ledger using `W` (Wiki/traceable source), `U` (user-confirmed), `E` (verified execution evidence), and `A` (Agent hypothesis). Record accepted decisions, rejected alternatives, cases, counterexamples, trade-offs, gaps, and candidate evaluations. Synthesize it; never ship raw conversation history.
 
@@ -90,7 +84,7 @@ For non-trivial Skills, make the topology explicit:
 Keep the three responsibilities distinct:
 
 1. control layer in `SKILL.md`;
-2. core domain strategies in routed `references/`, scaled from a small strategy page to a task mini Wiki;
+2. core domain strategies in a routed local mini Wiki under `references/`, with topic depth proportional to the task;
 3. development evaluation outside ordinary runtime.
 
 For every knowledge-dependent node, record its trigger, retrieval question, minimum route/pages, completion output, and return point. Also record what remains deferred. A global instruction to read all references or all topics at startup is a design error. When a route needs several files or the target Agent incurs high per-call latency, use one batched read or a small deterministic route loader; do not spend one model turn per file.
@@ -138,7 +132,7 @@ Run applicable gates separately:
 1. inspect real disk content and diff/metadata evidence;
 2. run the current platform's base Skill validator;
 3. run `scripts/validate_portability.py TARGET --profile PROFILE`;
-4. for knowledge-compiled/hybrid Skills, run `scripts/validate_knowledge_layer.py TARGET --mode MODE`;
+4. run `scripts/validate_knowledge_layer.py TARGET --mode MODE`;
 5. when `capabilities.json` exists, run `scripts/validate_capability_contract.py TARGET` and inspect target-platform gaps with `scripts/inspect_adapter_gaps.py`;
 6. test every changed script with representative success and failure cases;
 7. validate dependencies, permissions, accounts, and paid-action boundaries;
@@ -148,7 +142,7 @@ Run applicable gates separately:
 11. exercise node traceability with actual files: successful completion, failed acceptance, input/strategy changes, missing outputs, independent-branch reuse, interrupted execution and a local rerun. Verify that old evidence survives and affected downstream results are marked stale.
 12. verify that the target's planning HTML describes the delivered behavior, that the source regenerates it, and that revisions and the required planning files survive packaging or handoff. Check the actual artifact inventory and privacy boundary before distribution.
 
-For knowledge-compiled/hybrid Skills, additionally audit the runtime read set: list the files loaded before the first expensive analysis call, verify that each belongs to the current node, and verify that later-node topics and maintenance files remain unloaded. Treat eager full-layer loading as a validation failure even when every file is valid individually.
+Additionally audit the runtime read set: list the files loaded before the first expensive analysis call, verify that each belongs to the current node, and verify that later-node topics and maintenance files remain unloaded. Treat eager full-layer loading as a validation failure even when every file is valid individually.
 
 Static success is not runtime success. Report `spec-compatible`, `adapter-required`, `tested`, `platform-specific`, or `local-only` precisely.
 

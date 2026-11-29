@@ -6,45 +6,13 @@ This is the shared, platform-neutral method for building Skills that must use a 
 
 ## 1. Default Decision Policy
 
-Choose a knowledge-compiled or hybrid design when all or most of these are true:
+Every new or updated Skill has a control layer in `SKILL.md` and a routed local knowledge layer under `references/`. Use hybrid by default. Use knowledge-compiled when the task is primarily compiling a substantial body of user-authorized source material. Scale the number and depth of topic pages to the task.
 
-- the task depends on substantial domain judgment rather than a few stable rules;
-- the source knowledge base is strong and will continue to evolve;
-- different inputs need different frameworks, cases, or decision paths;
-- a large one-time knowledge search produces much better work than an unaided prompt;
-- the runtime Skill should reproduce that reasoning with less search and fewer tokens.
+## 2. Source Authorization And Coverage
 
-Use a direct Skill instead when the task is small, deterministic, stable, or adequately described by a short set of rules. Do not create a miniature Wiki as ceremony.
+Record source authorization, coverage, critical gaps, and the selected knowledge mode. Start with user-provided requirements, accepted design decisions and permitted evidence. Build a local knowledge layer from those materials when no enterprise Wiki has been explicitly authorized. Do not search for, enumerate or read enterprise Wiki sources unless the user explicitly requests or authorizes that access.
 
-The user does not need to request this architecture by name. At creation or substantial update time, detect whether the current user has an accessible Wiki or equivalent structured knowledge source. When one is available, use knowledge-compiled or hybrid design by default for every non-trivial Skill, even when the user only says “create a Skill.” When no Wiki is available and the user did not request knowledge-based creation, use the ordinary direct method by default.
-
-Treat a Skill as simple enough for direct internalization only when its method is short and stable, needs little input-dependent judgment, has no meaningful body of cases or trade-offs, is unlikely to evolve as knowledge changes, and is mostly mechanically verifiable. For business judgment, keep even a simple strategy in a compact reference page; this separation does not require a full mini Wiki. Do not use step count or file count as a proxy. If the classification is genuinely uncertain and an accessible Wiki exists, prefer hybrid.
-
-If the user explicitly requests creation from a Wiki but no source is accessible, do not pretend to have used it. Report the missing capability or source and request the minimum information needed to continue.
-
-## 2. Source Availability And Coverage Audit
-
-Before choosing the final internalization mode, determine:
-
-1. `source_status`: accessible, unavailable, or explicitly requested but unavailable;
-2. `task_complexity`: simple or non-trivial, using the judgment criteria above;
-3. `coverage`: sufficient, partial, none, or unknown;
-4. `critical_gaps`: missing knowledge that would materially change strategy, facts, safety, or output.
-
-Audit coverage with representative user questions and important decision nodes, not only the proposed Skill name. Merely finding a Wiki directory or search result is not evidence of relevant coverage.
-
-Use this default matrix:
-
-| Condition | Default internalization |
-| --- | --- |
-| Simple task, with or without a Wiki | direct |
-| Non-trivial task, accessible Wiki, sufficient coverage | knowledge-compiled or hybrid |
-| Non-trivial task, accessible Wiki, partial coverage | hybrid plus an explicit gap register |
-| Non-trivial task, accessible Wiki, no relevant coverage | bootstrap a local knowledge layer from accepted design knowledge, while preserving gaps |
-| No accessible Wiki and no knowledge-based request | direct |
-| Knowledge-based request but source unavailable | explicit dependency blocker; do not fabricate provenance |
-
-When relevant Wiki coverage is weak or absent, the new architecture may still be justified because the Skill-design process can produce reusable knowledge. Do not, however, invent domain facts. Resolve critical gaps through user confirmation or permitted authoritative research; otherwise keep them explicit and reduce the Skill’s claims.
+When authorized sources are provided, audit their coverage against representative questions and key decision nodes. If an explicitly requested source is unavailable and material to the task, report the gap and ask the user whether to supply it or proceed using the available inputs. Mark provisional strategies and unknown facts honestly.
 
 ## 3. Three-Layer Architecture
 
@@ -90,7 +58,7 @@ During requirement discovery and design discussion, maintain a temporary design 
 
 Use source classes consistently:
 
-- `W`: compiled from the user’s accessible Wiki or equivalent source;
+- `W`: compiled from a Wiki or equivalent source explicitly authorized by the user;
 - `U`: explicitly confirmed by the user during design;
 - `E`: verified external or platform evidence;
 - `A`: Agent-derived method, inference, or hypothesis.
@@ -123,7 +91,7 @@ The retrieval question is essential: it tells the Agent what it needs to learn f
 
 ## 7. Compilation From Sources
 
-1. Read the source Wiki's structure, index, recent log, and search/query instructions when a Wiki is accessible.
+1. Read the source Wiki's structure, index, recent log, and search/query instructions only when the user explicitly authorizes that source.
 2. Query it with realistic user tasks and important node questions, not only abstract topic names.
 3. Read the formal pages that support important business decisions and record uncovered nodes.
 4. Merge accepted items from the design knowledge ledger without promoting hypotheses to facts.
@@ -133,9 +101,9 @@ The retrieval question is essential: it tells the Agent what it needs to learn f
 8. Record a sanitized source manifest with source class (`W/U/E/A`), stable page identifier or title when applicable, compile date, coverage, confidence or status, and hashes when appropriate.
 9. Test retrieval with real questions. A pile of reference files without working routes is not a compiled knowledge layer.
 
-For a shareable Skill, the compiled local Wiki must be self-contained. The private source Wiki may be used at creation or maintenance time but must not be a hidden runtime dependency.
+For a shareable Skill, the compiled local Wiki must be self-contained. Use a private source Wiki during creation or maintenance within the user's explicit authorization. Keep runtime knowledge local to the Skill.
 
-When the large Wiki has partial or no relevant coverage, label the local layer as bootstrap or partial coverage. Include accepted design knowledge and explicit gaps; do not claim that the large Wiki supplied what it did not contain.
+When the authorized materials have partial or no relevant coverage, label the local layer as bootstrap or partial coverage. Include accepted design knowledge and explicit gaps; do not claim that the large Wiki supplied what it did not contain.
 
 ## 8. Minimum Mini-Wiki Structure
 
@@ -236,9 +204,9 @@ Recompile the knowledge layer when relevant source pages, accepted design decisi
 
 A knowledge-compiled Skill is not complete until:
 
-- the direct, knowledge-compiled, or hybrid design choice is explicit;
+- the knowledge-compiled or hybrid design choice is explicit;
 - source availability, task complexity, coverage, and critical gaps were assessed;
-- a simple Skill did not receive a ceremonial mini Wiki;
+- the local knowledge layer is concise for simple Skills;
 - hard and soft internalization are separated;
 - reusable conclusions from design discussion were synthesized through the design knowledge ledger instead of being discarded or copied as raw chat;
 - important nodes have retrieval-aware contracts;
