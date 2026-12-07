@@ -1,5 +1,9 @@
 # Knowledge Layer Log
 
+## 2026-12-05
+
+- Added evidence-driven execution loops for judgment and partial-success nodes and clean regression cases for recoverable exceptions and handoff.
+
 ## 2026-11-27
 
 - Generate text and standalone HTML from one plan revision. Pair each business step with its corresponding strategy, drawing on Skill Flow Explainer.

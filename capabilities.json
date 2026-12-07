@@ -2,7 +2,7 @@
   "ok": true,
   "schemaVersion": 1,
   "package": "@lumyne/portable-skill-creator",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "skills": [
     "portable-skill-creator"
   ],
@@ -72,7 +72,7 @@
           "type": "boolean"
         }
       },
-      "sideEffects": "none"
+      "sideEffects": "local-write"
     },
     "doctor": {
       "options": {
@@ -121,7 +121,10 @@
         },
         "--mode": {
           "type": "string",
-          "enum": ["hybrid", "knowledge-compiled"],
+          "enum": [
+            "hybrid",
+            "knowledge-compiled"
+          ],
           "default": "hybrid"
         },
         "--python": {
@@ -403,8 +406,28 @@
     "updateRequiresSkillSync": true,
     "required_components": [
       "cli",
-      "skill"
+      "skill",
+      "skill-flow-explainer"
     ],
+    "companionSkills": [
+      {
+        "name": "skill-flow-explainer",
+        "package": "@lumyne/skill-flow-explainer",
+        "versionRange": "^0.1.2",
+        "target": "sibling-directory-of-selected-target",
+        "synchronizeOn": [
+          "skill install",
+          "skill update",
+          "skill migrate",
+          "update install"
+        ]
+      }
+    ],
+    "npmLifecycleTarget": {
+      "agentEnvironmentVariable": "PORTABLE_SKILL_INSTALL_AGENT",
+      "targetEnvironmentVariable": "PORTABLE_SKILL_INSTALL_TARGET",
+      "whenUnset": "cli-bootstrap-only"
+    },
     "installGuide": "INSTALL.md",
     "updateGuide": "UPDATE.md",
     "source": [

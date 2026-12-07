@@ -12,6 +12,8 @@
 
 注册/刷新由当前宿主完成。核对 CLI、Skill manifest、回执版本与哈希后，再加载新 Skill；其他 Agent 保持各自安装。
 
+更新同时同步同一 Skill 目录下的 `skill-flow-explainer`，即使创作器版本相同也会检查该依赖。以更新回执中的 `dependencies.skill-flow-explainer` 核对同步结果。解释器冲突时，处理错误所指的解释器目标，再对原创作器目标执行 `skill update`。
+
 ## 恢复
 
 ### 从旧 npm scope 迁移
@@ -24,4 +26,4 @@
 
 离线、超时或无效注册表响应保留现有安装。更新获取后同步失败时，错误回执给出 transaction 与 candidateEntry；读取 transaction/operation.json 和实际目标状态，复用该候选入口执行 `skill update`，避免再次获取。完整原始快照位于 transaction/before 或安装回执的 backup/skill。迁移失败、编辑冲突和锁竞争保持未完成状态，先检查证据再恢复。恢复备份或删除锁前核实所有权与运行任务。回滚时保留当前目录的新备份，再以验证过的旧快照恢复，并复核状态。
 
-检测策略为建议更新、稳定 latest、每日缓存和 1.5 秒网络超时；缓存可通过 `--state-dir` 放在宿主管理位置。`update status` 公开策略，`PORTABLE_SKILL_UPDATE_CHECK=0` 关闭检测。当前版本未提供自动安装模式。
+日常检测查询稳定 latest，使用每日缓存和 1.5 秒网络超时，只提示更新。缓存可通过 `--state-dir` 放在宿主管理位置。`update status` 公开策略，`PORTABLE_SKILL_UPDATE_CHECK=0` 关闭检测。

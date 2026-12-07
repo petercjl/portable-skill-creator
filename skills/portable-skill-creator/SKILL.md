@@ -81,6 +81,8 @@ For non-trivial Skills, make the topology explicit:
 - deterministic execution resources for fixed or verifiable work;
 - QA gates, failure handlers, terminal outcomes, and evolution rules.
 
+For a node that requires judgment or can partially succeed, define how the Agent observes current state, selects an authorized action, verifies its effect, and decides whether to finish, resume the affected work, or hand off a blocker. Identify what the tool already recovers and what decision returns to the Agent. Use [node execution and strategy](references/topics/modular-flow-and-strategy.md) when designing this contract.
+
 Keep the three responsibilities distinct:
 
 1. control layer in `SKILL.md`;
@@ -164,6 +166,8 @@ Run one isolated evaluator only when all are true:
 
 The evaluator receives only a natural user request, representative input, ordinary delivery requirements, and safety boundaries. It must not receive the Skill name/path, tool route, design history, standard answer, expected result, suspected gap, or scoring rubric. Use a fresh evaluator for each regression and do not rescue it with follow-up hints.
 
+When recovery is material, use normal and representative abnormal inputs in the authorized regression. Observe whether the Agent resumes the affected scope, preserves confirmed work, and hands off when evidence or authority runs out. Use [standard answers and clean regression](references/topics/standard-answer-and-regression.md) to scope fixtures and attribution.
+
 After regression, report evidence, differences, classification, and recommended changes only. Do not modify the Skill or start another regression unless the user separately authorizes the next update cycle.
 
 ### 10. Report Completion Honestly
@@ -181,6 +185,8 @@ Report:
 - unresolved adapters and other limitations.
 
 Use `main-run-pass` when the main task passed but clean regression has not run. Use `clean-regression-not-run` when its three gates are not satisfied or the user has not requested it.
+
+The [planning ledger](planning/index.html) records changes to this Creator's design and evaluation method.
 
 ## Branches And Return Rules
 

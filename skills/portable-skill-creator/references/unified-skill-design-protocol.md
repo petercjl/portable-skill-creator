@@ -106,6 +106,8 @@ The main line remains stable while the Agent may adapt low-risk details to the c
 
 Use deterministic code for fixed, important, high-risk, repetitive, or mechanically verifiable work. Keep judgment-heavy business decisions in instructions backed by references and observable evidence.
 
+For judgment-heavy nodes and recoverable partial work, the strategy should define an execution loop. Use the node's observable completion criteria and current evidence to choose an authorized action. Verify its effect before advancing. Resume only affected work after recovery, preserve independently confirmed results, and return a concrete blocker when evidence, authority, or the allowed recovery budget is exhausted. Distinguish tool-managed recovery from decisions assigned to the Agent. A mechanical node can complete after one verified action.
+
 ## 4.1 Logical Capability Contracts
 
 When native tools differ across Agents, keep the portable core expressed in logical capabilities and feature requirements. Declare those requirements in `capabilities.json`; put native mappings in `adapters/<platform>.json`.
@@ -171,6 +173,8 @@ Clean regression is not an automatic completion step. Run it only when a user-ap
 Test sets, acceptance standards, independent review, and expensive model-based QA belong to creation, update, recompilation, and release by default. Ordinary runtime should retain deterministic contract checks and task-required safeguards, not rerun the full development evaluation suite.
 
 Do not require byte-for-byte identical natural-language results. Compare routing, facts, business logic, tool usage, output contract, and artifact quality.
+
+For recovery-sensitive changes, validate a normal case, a recoverable exception, and an exception requiring handoff when those outcomes materially differ. Use controlled responses to reproduce the state and isolate fixtures from any protected live environment. Compare actual action, scope, readback, and stopping evidence. Attribute behavior to the observed layer: a tool performing recovery and an Agent deciding to recover provide different evidence.
 
 ## 8. Regression Prompt Integrity
 

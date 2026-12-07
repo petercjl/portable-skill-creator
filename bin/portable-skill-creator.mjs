@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import * as c from '../lib/core.mjs';
+import {installForAgent, installFromNpm} from '../lib/explainer.mjs';
 
 const contracts={
   'version':[], 'capabilities':[], 'help':[], 'install-notice':[],
@@ -31,7 +32,7 @@ try {
   const manifest=JSON.parse(readFileSync(path.join(c.root,'capabilities.json')));
   let result;
   if(cmd==='help'||o.help) result={...manifest,commands:manifest.commandContracts,options:manifest.commandContracts[cmd]?.options??{},guidance:'The current Agent resolves its exact Skill directory and passes --agent <valid-name> --target <absolute-directory>. See INSTALL.md and UPDATE.md.'};
-  else if(cmd==='install-notice') result={ok:true,partial:true,message:'CLI bootstrap installed. The current Agent must read INSTALL.md, resolve skill source, synchronize its own explicit Skill target and verify discovery. npm success alone is incomplete.'};
+  else if(cmd==='install-notice') result=installFromNpm();
   else if(cmd==='version') result={ok:true,package:c.pkg.name,version:c.pkg.version};
   else if(cmd==='capabilities') result=manifest;
   else if(cmd==='skill source') {
@@ -40,16 +41,16 @@ try {
   } else if(cmd==='skill status') result=c.status(o);
   else if(cmd==='skill migrate') {
     if(!o['from-package']) c.fail('INVALID_ARGUMENT','Supply the declared --from-package for scope migration');
-    result=c.install(o);
+    result=installForAgent(o);
   }
-  else if(cmd==='skill install'||cmd==='skill update') result=c.install(o);
+  else if(cmd==='skill install'||cmd==='skill update') result=installForAgent(o);
   else if(cmd==='doctor') result=c.doctor(o);
   else if(cmd==='prepare'||cmd==='validate') {
     const update=await c.checkUpdate(o,true);
     result={...(cmd==='prepare'?c.doctor(o):c.validate(o)),update};
   } else if(cmd==='update check') result=await c.checkUpdate(o);
   else if(cmd==='update status') result={ok:true,automaticDetection:process.env.PORTABLE_SKILL_UPDATE_CHECK!=='0',automaticInstall:false,channel:'latest',ttlHours:24,timeoutMs:1500,disable:'PORTABLE_SKILL_UPDATE_CHECK=0'};
-  else if(cmd==='update install') result=await c.update(o);
+  else if(cmd==='update install') result=await c.update(o,installForAgent);
   process.stdout.write(o.json||cmd!=='version'?JSON.stringify(result,null,2)+'\n':c.pkg.version+'\n');
   if(result.ok===false) process.exitCode=1;
 } catch(e) {process.stderr.write(JSON.stringify({ok:false,error:{code:e.code??'INTERNAL_ERROR',message:e.message,...e.details}},null,2)+'\n');process.exitCode=1;}

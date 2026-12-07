@@ -89,6 +89,8 @@ Each important judgment node should define:
 
 The retrieval question is essential: it tells the Agent what it needs to learn from the local Wiki without prescribing the answer in advance.
 
+For a node with judgment or partial success, capture the runtime evidence that changes decisions and any authorized recovery actions. Separate observed status from verified completion. Define how to check the result, resume the affected scope, preserve completed work, and hand off a blocker. Compile reusable decision criteria and examples from the design discussion so a fresh Agent can apply them through the normal node route.
+
 ## 7. Compilation From Sources
 
 1. Read the source Wiki's structure, index, recent log, and search/query instructions only when the user explicitly authorizes that source.
