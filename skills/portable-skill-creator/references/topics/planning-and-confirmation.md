@@ -9,6 +9,10 @@ Every Skill creation or update begins with a plan shown to the user, including s
 
 Use headings in the user's language. End with implementation scope, validation and confirmation. `READY` means the proposal is ready for review. `BLOCKED` names the information or approval the proposal still needs. Neither is an approval to generate files.
 
+Show three naming details in both plan views. Use a short English identifier made of lowercase letters, digits and hyphens, a Chinese name that uses the audience's business terms, and one typical Chinese request that includes that name. Include all three in the same approval as the rest of the plan. When the user has supplied a name, use it in the proposal. For an existing Skill, carry forward its English identifier and Chinese name when available. A proposed identifier change requires explicit confirmation.
+
+After approval, set the frontmatter `name` to the English identifier. Write the complete Chinese name into `description` alongside the task and when to use the Skill. For example, `product-title-check` can use `description: 商品标题检查。检查电商商品标题的关键词、可读性和平台规范。` and the sample request can be 「用商品标题检查帮我看这组标题」. The description gives the host context for choosing a Skill in natural language. When exact selection matters, the user can explicitly select the Skill by its English identifier through the host's invocation controls.
+
 Deliver text and a linked, offline HTML page for the same revision. See the [plan artifact contract](../planning-artifact.md) for layout, generation and validation. In the HTML, the business flow stays in a vertical sequence, with the strategy for each step beside it on wide screens and immediately below it on narrow screens. Make open decisions visible.
 
 ## What counts as confirmation

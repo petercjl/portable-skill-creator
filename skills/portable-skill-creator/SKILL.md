@@ -102,6 +102,7 @@ When the Skill targets multiple Agents or uses platform-specific tools, define l
 For every Skill creation, update, or migration, the first pass is planning only. For a small edit, keep the plan focused on the affected business step and its strategy. Use the [planning format and confirmation rules](references/topics/planning-and-confirmation.md). Present:
 
 - proposed target and location;
+- proposed English identifier, Chinese name, and a typical request that uses the Chinese name;
 - separate **Business Flow** and **Step-by-Step Strategies** sections, with matching step numbers and names;
 - knowledge decision and gaps;
 - control, knowledge, execution, capability, and evaluation structure;
@@ -116,6 +117,7 @@ Use the [dual-format planning artifact contract](references/planning-artifact.md
 After confirmation:
 
 - use the current base creator's scaffold for new Skills;
+- write the confirmed English identifier into the `name` field of `SKILL.md`. Include the confirmed Chinese name and the typical use case naturally in the frontmatter `description`. Preserve the existing identifier on updates unless the user confirms a rename;
 - preserve existing files and patch the smallest correct surface for updates;
 - use relative paths for bundled resources and semantic configuration for external locations;
 - keep secrets in the target runtime's secret mechanism;
@@ -132,7 +134,7 @@ For nested Skill dependencies, resolve the exact logical name from the target ru
 Run applicable gates separately:
 
 1. inspect real disk content and diff/metadata evidence;
-2. run the current platform's base Skill validator;
+2. run the current platform's base Skill validator. Verify that the `name` matches the confirmed English identifier and that the `description` contains the confirmed Chinese name and when the Skill applies;
 3. run `scripts/validate_portability.py TARGET --profile PROFILE`;
 4. run `scripts/validate_knowledge_layer.py TARGET --mode MODE`;
 5. when `capabilities.json` exists, run `scripts/validate_capability_contract.py TARGET` and inspect target-platform gaps with `scripts/inspect_adapter_gaps.py`;
